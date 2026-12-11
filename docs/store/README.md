@@ -28,7 +28,7 @@ Sign-in steps (ChatGPT review information):
 
 ## Additional Submission Context (ChatGPT, optional)
 
-> CurriClean is a job application tracker with CV fit analysis. The reviewer account never runs out of credits, and the four demo applications are fictional.
+> CurriClean is a job application tracker with CV fit analysis. It is a tool for job seekers working on their own applications: analyze_fit and tailor_cv compare the signed-in user's own CV with a job they saved, to help them prepare. It is not a hiring or candidate-screening tool, makes no decision about anyone, and the CV text is used for that run only and never stored. The reviewer account never runs out of credits, and the four demo applications are fictional.
 >
 > Tool hints:
 > - openWorldHint is false on every tool: they only read and change the signed-in user's own applications. The analysis runs on CurriClean's own model (Cloudflare Workers AI) and nothing is published or sent to anyone.

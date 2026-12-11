@@ -82,9 +82,9 @@ const full = (a: any) => ({ ...a, open_in_curriclean: `${SITE}/applications/${a.
 const idInput = { application_id: z.string().min(1).describe("Application id (from list_applications or create_application).") };
 const cvInput = {
   ...idInput,
-  cv_text: z.string().min(50).describe("The candidate's CV as plain text. Used for this run only; CurriClean never stores it."),
+  cv_text: z.string().min(50).describe("The signed-in user's own CV as plain text, which they shared in the chat. Used for this run only; CurriClean never stores it."),
   language: z.enum(["en", "pt"]).default("en").describe("Language of the result: en (English) or pt (Portuguese)."),
-  force: z.boolean().default(false).describe("Run again even when this CV was already analysed for this job (spends credits again)."),
+  force: z.boolean().default(false).describe("Run again even when this CV was already analysed for this job, instead of returning the saved result."),
 };
 
 function buildServer(call: Call): McpServer {
@@ -95,8 +95,9 @@ function buildServer(call: Call): McpServer {
         "CurriClean tracks job applications and checks how well a CV fits each job. Typical flow: save the job " +
         "(company, title, full job description) with create_application, run analyze_fit with the user's CV text, " +
         "then tailor_cv for rewritten bullets that address the gaps. Ask the user for their CV text when you don't " +
-        "have it; it is never stored. analyze_fit costs 1 credit and tailor_cv 2 (each account gets a daily free " +
-        "credit; get_credits shows the balance). Re-running with the same CV returns the saved result for free. " +
+        "have it; it is never stored. Use only the user's own CV: CurriClean helps a job seeker prepare their own " +
+        "applications and is not for screening, scoring or ranking other people. analyze_fit and tailor_cv use the " +
+        "user's credits (get_credits shows the balance); re-running with the same CV returns the saved result. " +
         "Keep statuses current with update_application as the user moves through the process.",
     }
   );
@@ -224,11 +225,13 @@ function buildServer(call: Call): McpServer {
   server.registerTool(
     "analyze_fit",
     {
-      title: "Analyse CV fit",
+      title: "Check my CV against a job",
       description:
-        "Scores how well a CV fits an application's job description (0-100) with a summary, strengths, gaps and likely " +
-        "interview questions, and saves the result on the application, replacing the previous one. Costs 1 credit; the " +
-        "same CV for the same job returns the saved result for free unless force is set.",
+        "Helps the user prepare their own application: compares the user's own CV with the job description of one of " +
+        "their saved applications and returns a fit score (0-100), a summary, the user's strengths, the gaps to work on " +
+        "and likely interview questions. Saves the result on that application, replacing the previous one; the same CV " +
+        "for the same job returns the saved result unless force is set. For the user's own job search only, not for " +
+        "evaluating or ranking other candidates.",
       inputSchema: cvInput,
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
@@ -245,7 +248,8 @@ function buildServer(call: Call): McpServer {
       description:
         "Suggests a headline, a summary and rewritten CV bullets (original, improved, reason) aimed at the gaps of the " +
         "application's fit analysis, plus keywords from the job, and saves them on the application, replacing the " +
-        "previous ones. Needs a fit analysis on the application. Costs 2 credits; the same CV returns the saved result for free unless force is set.",
+        "previous ones. Needs a fit analysis on the application. The same CV returns the saved result unless force is " +
+        "set. Works on the user's own CV only.",
       inputSchema: cvInput,
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
