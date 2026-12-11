@@ -72,6 +72,7 @@ wrangler d1 migrations apply curriclean --remote
 | `NEXT_PUBLIC_API_URL` | Backend URL: `https://api.curriclean.com` in production |
 | `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED` | Set to `1` to show the Google sign-in button |
 | `NEXT_PUBLIC_AUTH_GITHUB_ENABLED` | Set to `1` to show the GitHub sign-in button |
+| `NEXT_PUBLIC_AUTH_MICROSOFT_ENABLED` | Set to `1` to show the Microsoft sign-in button |
 
 **Runtime secrets** (`npx wrangler secret put <NAME>`):
 
@@ -81,6 +82,7 @@ wrangler d1 migrations apply curriclean --remote
 | `AUTH_SHARED_SECRET` | Must match the backend `AUTH_SHARED_SECRET` exactly |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google OAuth (optional) |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | GitHub OAuth (optional) |
+| `AUTH_MICROSOFT_ENTRA_ID_ID` / `AUTH_MICROSOFT_ENTRA_ID_SECRET` | Microsoft sign-in (optional) |
 
 ### Deploy
 
@@ -97,6 +99,8 @@ npx wrangler secret put AUTH_GOOGLE_ID
 npx wrangler secret put AUTH_GOOGLE_SECRET
 npx wrangler secret put AUTH_GITHUB_ID
 npx wrangler secret put AUTH_GITHUB_SECRET
+npx wrangler secret put AUTH_MICROSOFT_ENTRA_ID_ID
+npx wrangler secret put AUTH_MICROSOFT_ENTRA_ID_SECRET
 
 # 3. Deploy
 npm run deploy
@@ -155,7 +159,7 @@ Connect the GitHub repo as a [Workers Build](https://developers.cloudflare.com/w
 **Frontend** (`web-client/`):
 - Build command: `npm run deploy`
 - Build directory: `web-client/`
-- Build variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`, `NEXT_PUBLIC_AUTH_GITHUB_ENABLED`
+- Build variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`, `NEXT_PUBLIC_AUTH_GITHUB_ENABLED`, `NEXT_PUBLIC_AUTH_MICROSOFT_ENABLED`
 - Secrets: `AUTH_SECRET`, `AUTH_SHARED_SECRET`, plus any OAuth secrets
 
 ---

@@ -2,6 +2,7 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
+import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -95,6 +96,28 @@ if (process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET) {
 		GitHub({
 			clientId: process.env.AUTH_GITHUB_ID,
 			clientSecret: process.env.AUTH_GITHUB_SECRET,
+		}),
+	);
+}
+
+// Personal Microsoft accounts carry no email_verified: the address is theirs
+// in the consumer tenant; for work/school accounts only when the tenant says
+// the domain is verified (optional claim xms_edov, enabled on the Entra app).
+const MS_CONSUMER_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad";
+
+if (process.env.AUTH_MICROSOFT_ENTRA_ID_ID && process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET) {
+	providers.push(
+		MicrosoftEntraID({
+			clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
+			clientSecret: process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET,
+			// /common: personal and work/school accounts (Auth.js re-reads the issuer from the token's tid)
+			issuer: "https://login.microsoftonline.com/common/v2.0",
+			authorization: { params: { scope: "openid profile email", prompt: "select_account" } },
+			// no Graph photo: it would land base64 in the session cookie
+			profile(p) {
+				const verified = p.tid === MS_CONSUMER_TENANT || (p.xms_edov as unknown) === true || (p.xms_edov as unknown) === "1";
+				return { id: p.sub, name: p.name ?? null, email: verified ? (p.email ?? null) : null, image: null };
+			},
 		}),
 	);
 }

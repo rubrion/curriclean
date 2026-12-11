@@ -15,6 +15,7 @@ import { useInStoreApp } from "@/lib/storeAppContext";
 
 const OAUTH_GOOGLE_ENABLED = process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "1";
 const OAUTH_GITHUB_ENABLED = process.env.NEXT_PUBLIC_AUTH_GITHUB_ENABLED === "1";
+const OAUTH_MICROSOFT_ENABLED = process.env.NEXT_PUBLIC_AUTH_MICROSOFT_ENABLED === "1";
 
 export default function LoginPage() {
 	return (
@@ -98,10 +99,10 @@ function LoginInner() {
 						{t("login.submit")}
 					</Button>
 
-					{(google || OAUTH_GITHUB_ENABLED) && (
+					{(google || OAUTH_GITHUB_ENABLED || OAUTH_MICROSOFT_ENABLED) && (
 						<>
 							<FieldSeparator>{t("login.or")}</FieldSeparator>
-							<div className={google && OAUTH_GITHUB_ENABLED ? "grid gap-2 sm:grid-cols-2" : "grid gap-2"}>
+							<div className={[google, OAUTH_GITHUB_ENABLED, OAUTH_MICROSOFT_ENABLED].filter(Boolean).length > 1 ? "grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]" : "grid gap-2"}>
 								{google && (
 									<Button type="button" variant="outline" size="lg" onClick={() => signIn("google", { callbackUrl })}>
 										Google
@@ -110,6 +111,11 @@ function LoginInner() {
 								{OAUTH_GITHUB_ENABLED && (
 									<Button type="button" variant="outline" size="lg" onClick={() => signIn("github", { callbackUrl })}>
 										GitHub
+									</Button>
+								)}
+								{OAUTH_MICROSOFT_ENABLED && (
+									<Button type="button" variant="outline" size="lg" onClick={() => signIn("microsoft-entra-id", { callbackUrl })}>
+										Microsoft
 									</Button>
 								)}
 							</div>

@@ -43,7 +43,9 @@ Secrets are set via `wrangler secret put <NAME>`. Non-sensitive vars live in `wr
 | `NEXT_PUBLIC_API_URL` | yes | build-time | Backend Worker URL |
 | `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED` | no | build-time | `1` to show Google button |
 | `NEXT_PUBLIC_AUTH_GITHUB_ENABLED` | no | build-time | `1` to show GitHub button |
+| `NEXT_PUBLIC_AUTH_MICROSOFT_ENABLED` | no | build-time | `1` to show Microsoft button |
 | `AUTH_SECRET` | yes | wrangler secret | Auth.js session encryption |
 | `AUTH_SHARED_SECRET` | yes (if OAuth) | wrangler secret | Same value as backend `AUTH_SHARED_SECRET` |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | no | wrangler secret | Google OAuth |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | no | wrangler secret | GitHub OAuth |
+| `AUTH_MICROSOFT_ENTRA_ID_ID` / `AUTH_MICROSOFT_ENTRA_ID_SECRET` | no | wrangler secret | Microsoft sign-in (Entra app "CurriClean", redirect `/api/auth/callback/microsoft-entra-id`) |
