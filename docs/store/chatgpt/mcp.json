@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "curriclean": {
+      "type": "streamable-http",
+      "url": "https://api.curriclean.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.curriclean.com/oauth/authorize",
+            "tokenUrl": "https://api.curriclean.com/oauth/token",
+            "registrationUrl": "https://api.curriclean.com/oauth/register",
+            "resource": "https://api.curriclean.com/mcp",
+            "defaultScopes": [
+              "applications"
+            ],
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

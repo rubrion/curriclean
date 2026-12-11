@@ -1,0 +1,97 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "curriclean",
+  "version": "1.0.0",
+  "description": "CurriClean tracks job applications and scores how well a CV fits each job. ChatGPT can save jobs, run the fit analysis with your CV, suggest CV rewrites aimed at the gaps and keep application statuses current.",
+  "author": {
+    "name": "Rubrion",
+    "url": "https://rubrion.ai"
+  },
+  "homepage": "https://curriclean.com",
+  "license": "Proprietary",
+  "keywords": [
+    "job search",
+    "CV",
+    "resume",
+    "job applications",
+    "career",
+    "interview"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "CurriClean",
+        "shortDescription": "Job tracker and CV fit scores",
+        "longDescription": "CurriClean is a job application tracker that checks how well your CV fits each job. Save a job with its description, and CurriClean gives a fit score from 0 to 100, your strengths, your gaps and likely interview questions, then suggests rewritten CV bullets aimed at those gaps.\n\nWhat ChatGPT can do once you connect:\n• List your applications and their status (saved, applied, interviewing, offer, rejected, withdrawn)\n• Save a new job from a posting you paste, and update or delete applications\n• Run a fit analysis of your CV against a job (1 credit)\n• Tailor your CV to a job: new headline, summary, rewritten bullets and missing keywords (2 credits)\n• Show your search stats and your credit balance\n\nYour CV text is used only for the run you ask for and is never stored. Every account gets a free daily credit; more credits are bought on curriclean.com, never through ChatGPT.\n\nYou sign in on curriclean.com (email, Google, GitHub or Microsoft) and click Allow; your password never passes through ChatGPT. Disconnect any time under Credits & billing → Connected AI apps.",
+        "developerName": "Rubrion",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://curriclean.com",
+        "supportURL": "https://curriclean.com/connect-ai",
+        "privacyPolicyURL": "https://curriclean.com/privacy",
+        "termsOfServiceURL": "https://curriclean.com/terms",
+        "defaultPrompt": [
+          "Show my job applications in CurriClean",
+          "Save this job to CurriClean and check how my CV fits it",
+          "Tailor my CV for my latest application"
+        ],
+        "brandColor": "#C42524",
+        "brandColorDark": "#E0504A",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "See the job search pipeline",
+              "prompt": "Show my job applications in CurriClean. Which one am I interviewing for?",
+              "tools_triggered": "list_applications",
+              "expected_behavior": "Lists the four applications (Northwind Freight applied, Brightpath Health interviewing, Tidepool Games saved, Quanta Analytics rejected) and names Brightpath Health as the interview."
+            },
+            {
+              "description": "Read a saved fit analysis",
+              "prompt": "What gaps did CurriClean find in my CV for the Northwind Freight job, and what interview questions should I prepare?",
+              "tools_triggered": "list_applications, get_application",
+              "expected_behavior": "Finds the Northwind Freight application and reports its stored fit score, the gaps and the interview questions from its analysis, without running a new analysis."
+            },
+            {
+              "description": "Save a new job and analyse CV fit",
+              "prompt": "Save this job to CurriClean: Harbor Labs, Backend Engineer. 'Build Python APIs on PostgreSQL, run services on Kubernetes, 4+ years experience, Go is a plus.' Then check my CV against it: Alex Morgan, Backend Engineer, 6 years. Python (FastAPI), PostgreSQL, Redis, Node.js/TypeScript, Docker, Kubernetes on AWS, Terraform. Cut API p95 latency from 900 ms to 180 ms; led a monolith-to-services migration; basic Kafka.",
+              "tools_triggered": "create_application, analyze_fit",
+              "expected_behavior": "Creates the Harbor Labs application with status saved, runs the fit analysis with the CV text and returns a score with strengths, gaps and interview questions saved on the application."
+            },
+            {
+              "description": "Tailor the CV to a job",
+              "prompt": "Tailor my CV for the Northwind Freight role. Here is my CV: Alex Morgan, Backend Engineer, 6 years. Python (FastAPI), PostgreSQL, Redis, Node.js/TypeScript, Docker, Kubernetes on AWS, Terraform. Cut API p95 latency from 900 ms to 180 ms; led a monolith-to-services migration; basic Kafka.",
+              "tools_triggered": "list_applications, tailor_cv",
+              "expected_behavior": "Returns a headline, a summary, rewritten bullets each with the original, the improved version and the reason, and missing keywords such as Kafka, saved on the application."
+            },
+            {
+              "description": "Update a status and see stats",
+              "prompt": "I just applied to Tidepool Games. Update it in CurriClean and show my search stats.",
+              "tools_triggered": "list_applications, update_application, get_stats",
+              "expected_behavior": "Changes Tidepool Games from saved to applied and shows totals by status, the average fit score and credits spent."
+            }
+          ],
+          "negative": [
+            {
+              "description": "General question unrelated to the user's account",
+              "prompt": "What is the capital of Australia?"
+            },
+            {
+              "description": "Buying credits is not possible through the app",
+              "prompt": "Buy 50 CurriClean credits for me with my card."
+            },
+            {
+              "description": "Career advice ChatGPT answers without the account",
+              "prompt": "Give me general tips for writing a strong cover letter for a backend engineering job."
+            }
+          ]
+        },
+        "demo_recording_url": "TODO: link to the demo video (see docs/store/README.md)"
+      }
+    }
+  }
+}
