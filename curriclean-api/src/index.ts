@@ -1,55 +1,28 @@
-import { Hono } from "hono";
-import { cors } from "hono/cors";
-import { Env, HonoVariables } from "./types";
-import authRoutes from "./routes/auth";
-import applicationRoutes from "./routes/applications";
-import matchRoutes from "./routes/match";
-import cvRoutes from "./routes/cv";
-import billingRoutes from "./routes/billing";
-import stripeRoutes from "./routes/stripe";
+import OAuthProvider from "@cloudflare/workers-oauth-provider";
+import app from "./app";
+import { MCP_SCOPE } from "./mcp/authorize";
+import { mcpHandler } from "./mcp/server";
+import { Env } from "./types";
 
-const app = new Hono<{ Bindings: Env; Variables: HonoVariables }>();
-
-// ── CORS ──────────────────────────────────────────────────────────────────────
-
-app.use(
-  "*",
-  cors({
-    origin: (origin, c) => {
-      const allowed = c.env.FRONTEND_URL ?? "http://localhost:3000";
-      // Allow exact match or any localhost port in dev
-      if (origin === allowed) return origin;
-      if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return origin;
-      return null;
-    },
-    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "X-Auth-Secret"],
-    exposeHeaders: ["Content-Type"],
-    credentials: true,
-    maxAge: 86400,
-  })
-);
-
-// ── Global error handler ──────────────────────────────────────────────────────
-
-app.onError((err, c) => {
-  console.error("[unhandled]", err);
-  return c.json({ detail: "INTERNAL_SERVER_ERROR" }, 500);
+/**
+ * /mcp needs an OAuth token (an AI tool the user connected, src/mcp);
+ * everything else passes through to the Hono app unchanged.
+ */
+const oauthProvider = new OAuthProvider<Env>({
+  apiRoute: "/mcp",
+  apiHandler: mcpHandler as never,
+  defaultHandler: { fetch: (req, env, ctx) => app.fetch(req, env, ctx) },
+  authorizeEndpoint: "/oauth/authorize",
+  tokenEndpoint: "/oauth/token",
+  clientRegistrationEndpoint: "/oauth/register",
+  scopesSupported: [MCP_SCOPE],
+  resourceMetadata: { resource: "https://api.curriclean.com/mcp", resource_name: "CurriClean" },
+  requiredScopes: [MCP_SCOPE],
+  // A connected tool stays signed in while it's used; idle for 30 days, it asks again.
+  accessTokenTTL: 3600,
+  refreshTokenIdleTTL: 30 * 86400,
 });
 
-app.notFound((c) => c.json({ detail: "NOT_FOUND" }, 404));
-
-// ── Health check ──────────────────────────────────────────────────────────────
-
-app.get("/health", (c) => c.json({ status: "ok" }));
-
-// ── Route mounting ────────────────────────────────────────────────────────────
-
-app.route("/auth", authRoutes);
-app.route("/applications", applicationRoutes);
-app.route("/applications", matchRoutes);
-app.route("/cv", cvRoutes);
-app.route("/billing", billingRoutes);
-app.route("/stripe", stripeRoutes);
-
-export default app;
+export default {
+  fetch: (req: Request, env: Env, ctx: ExecutionContext) => oauthProvider.fetch(req, env, ctx),
+};

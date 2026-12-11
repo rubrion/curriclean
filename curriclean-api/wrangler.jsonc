@@ -42,6 +42,11 @@
 		{
 			"binding": "BUDGET_KV",
 			"id": "daac0ef61525468da7ca24749e9effae"
+		},
+		/** OAuth grants and tokens of AI tools connected over MCP (src/mcp). */
+		{
+			"binding": "OAUTH_KV",
+			"id": "dcdf85ee2e3d4f6595c43fad863c99f7"
 		}
 	],
 
@@ -75,7 +80,7 @@
 		"FRONTEND_URL": "https://curriclean.com",
 		"EMAIL_FROM": "no-reply@curriclean.com",
 		"FREE_DAILY_CREDITS": "3",
-		"UNLIMITED_FOR": "samuel@rubrion.ai",
+		"UNLIMITED_FOR": "samuel@rubrion.ai,reviewer@curriclean.com",
 		"STRIPE_PUBLISHABLE_KEY": "pk_live_51USlebQtpVVMufZyqm6azRronHD5H8OjdQI4OKskPHkFohsQjOspdqZSvXFzmXR0RPSH672Yozun563QyZcxj1wY00IJvnBSFR"
 	}
 }

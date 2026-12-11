@@ -8,6 +8,8 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@cloudflare/workers-oauth-provider": "^1.4.1",
+		"@modelcontextprotocol/sdk": "^1.32.2",
 		"bcryptjs": "^3.0.3",
 		"hono": "^4.12.23",
 		"unpdf": "^1.6.2",

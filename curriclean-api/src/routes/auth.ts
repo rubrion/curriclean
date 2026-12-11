@@ -336,6 +336,12 @@ auth.delete("/account", jwtMiddleware(), async (c) => {
     db.prepare("DELETE FROM users WHERE id = ?").bind(userId),
   ]);
   await forgetUsage(c.env, userId);
+  // Disconnect AI tools connected over MCP (their tokens stop working).
+  for (let cursor: string | undefined, first = true; first || cursor; first = false) {
+    const page = await c.env.OAUTH_PROVIDER.listUserGrants(userId, { limit: 100, cursor });
+    await Promise.all(page.items.map((g) => c.env.OAUTH_PROVIDER.revokeGrant(g.id, userId)));
+    cursor = page.cursor;
+  }
   return c.body(null, 204);
 });
 

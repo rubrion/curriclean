@@ -72,6 +72,9 @@ export interface Env {
   BUDGET_KV: KVNamespace;
   AI: Ai;
   EMAIL: SendEmail;
+  OAUTH_KV: KVNamespace;
+  /** Injected by workers-oauth-provider (src/index.ts). */
+  OAUTH_PROVIDER: import("@cloudflare/workers-oauth-provider").OAuthHelpers;
 
   // Secrets (set via wrangler secret put)
   JWT_SECRET: string;
@@ -87,6 +90,8 @@ export interface Env {
   FREE_DAILY_CREDITS?: string;
   UNLIMITED_FOR?: string;
   STRIPE_PUBLISHABLE_KEY?: string;
+  /** Domain-check token from the OpenAI plugin dashboard. */
+  OPENAI_APPS_CHALLENGE?: string;
 }
 
 // ── Hono context variable types ───────────────────────────────────────────────
