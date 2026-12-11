@@ -280,6 +280,12 @@ export function Landing({ locale, signedIn }: { locale: Locale; signedIn: boolea
 						<Link href="/privacy" className="hover:text-foreground">
 							{t("legal.privacy")}
 						</Link>
+						<Link href="/terms" className="hover:text-foreground">
+							{t("legal.terms")}
+						</Link>
+						<Link href="/connect-ai" className="hover:text-foreground">
+							{t("legal.ai")}
+						</Link>
 						<Link href="/brand" className="hover:text-foreground">
 							{t("landing.footer.brand")}
 						</Link>

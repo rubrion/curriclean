@@ -24,6 +24,12 @@ export async function LegalShell({ children }: { children: React.ReactNode }) {
 				<Link href="/privacy" className="hover:text-foreground">
 					{t("legal.privacy")}
 				</Link>
+				<Link href="/terms" className="hover:text-foreground">
+					{t("legal.terms")}
+				</Link>
+				<Link href="/connect-ai" className="hover:text-foreground">
+					{t("legal.ai")}
+				</Link>
 				<Link href="/delete-account" className="hover:text-foreground">
 					{t("legal.deleteAccount")}
 				</Link>

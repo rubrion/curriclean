@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const PRIVACY_UPDATED = "2026-11-16";
+export const PRIVACY_UPDATED = "2026-12-11";
 
 type Section = { title: string; body: string[] };
 
@@ -16,7 +16,7 @@ export const PRIVACY: Record<Locale, { title: string; updated: string; intro: st
 			{
 				title: "What we collect",
 				body: [
-					"Account: your email, name and password (stored only as a bcrypt hash). If you sign in with Google or GitHub, we get your name, email and profile picture from them.",
+					"Account: your email, name and password (stored only as a bcrypt hash). If you sign in with Google, GitHub or Microsoft, we get your name, email and profile picture from them.",
 					"Applications: what you save in the tracker, such as company, job title, job description, status and dates, plus the AI analyses and tailored CV suggestions we generate for them. Those results can quote parts of your CV.",
 					"Usage and credits: how many AI runs you use each day, your credit balance and your top-ups (pack, amount, date and the Stripe payment reference).",
 				],
@@ -36,7 +36,15 @@ export const PRIVACY: Record<Locale, { title: string; updated: string; intro: st
 			{
 				title: "Who processes it",
 				body: [
-					"Cloudflare hosts the site, the database and the AI models (Workers AI) and sends our emails. Stripe processes card payments on the web; we never see your card details. Google and GitHub handle sign-in if you choose them. Each acts on our behalf under its own privacy terms.",
+					"Cloudflare hosts the site, the database and the AI models (Workers AI) and sends our emails. Stripe processes card payments on the web; we never see your card details. Google, GitHub and Microsoft handle sign-in if you choose them. Each acts on our behalf under its own privacy terms.",
+				],
+			},
+			{
+				title: "AI apps connected over MCP",
+				body: [
+					"You can connect an AI app, such as Claude or ChatGPT, to CurriClean over MCP. After you sign in and click Allow on our consent screen, the app can list and read your applications, fit analyses, tailored CV suggestions, stats and credit balance, save, update and delete applications, and run fit analyses and CV tailoring, which spend your credits like in the app. It can't buy credits, see your payments, change your email or password, or delete your account. Your password never passes through the AI app.",
+					"When the AI app sends your CV text for an analysis, we treat it like CV text from the website: used for that run and not stored. We keep a record of each connection (which app and when) so you can see and disconnect it.",
+					"What the AI app does with the conversation and the results it reads is governed by the privacy terms of the company that provides it (for example Anthropic or OpenAI). Its access token lasts one hour and is renewed while you use it; unused for 30 days, the connection ends. You can disconnect it at any time under Credits & billing → Connected AI apps, and its access ends immediately.",
 				],
 			},
 			{
@@ -84,7 +92,7 @@ export const PRIVACY: Record<Locale, { title: string; updated: string; intro: st
 			{
 				title: "O que coletamos",
 				body: [
-					"Conta: seu e-mail, nome e senha (guardada só como hash bcrypt). Se você entrar com Google ou GitHub, recebemos deles seu nome, e-mail e foto de perfil.",
+					"Conta: seu e-mail, nome e senha (guardada só como hash bcrypt). Se você entrar com Google, GitHub ou Microsoft, recebemos deles seu nome, e-mail e foto de perfil.",
 					"Candidaturas: o que você salva no quadro, como empresa, cargo, descrição da vaga, status e datas, além das análises de IA e sugestões de CV que geramos para elas. Esses resultados podem citar trechos do seu currículo.",
 					"Uso e créditos: quantas execuções de IA você usa por dia, seu saldo de créditos e suas recargas (pacote, valor, data e a referência do pagamento na Stripe).",
 				],
@@ -104,7 +112,15 @@ export const PRIVACY: Record<Locale, { title: string; updated: string; intro: st
 			{
 				title: "Quem trata os dados",
 				body: [
-					"A Cloudflare hospeda o site, o banco de dados e os modelos de IA (Workers AI) e envia nossos e-mails. A Stripe processa pagamentos com cartão na web; nunca vemos os dados do seu cartão. Google e GitHub cuidam do login, se você escolher usá-los. Cada um atua em nosso nome, sob seus próprios termos de privacidade.",
+					"A Cloudflare hospeda o site, o banco de dados e os modelos de IA (Workers AI) e envia nossos e-mails. A Stripe processa pagamentos com cartão na web; nunca vemos os dados do seu cartão. Google, GitHub e Microsoft cuidam do login, se você escolher usá-los. Cada um atua em nosso nome, sob seus próprios termos de privacidade.",
+				],
+			},
+			{
+				title: "Apps de IA conectados via MCP",
+				body: [
+					"Você pode conectar um app de IA, como Claude ou ChatGPT, ao CurriClean via MCP. Depois que você entra e clica em Permitir na nossa tela de autorização, o app pode listar e ler suas candidaturas, análises de aderência, sugestões de CV, estatísticas e saldo de créditos, salvar, editar e excluir candidaturas, e fazer análises de aderência e adaptações do CV, que gastam seus créditos como no app. Ele não pode comprar créditos, ver seus pagamentos, mudar seu e-mail ou senha, nem excluir sua conta. Sua senha nunca passa pelo app de IA.",
+					"Quando o app de IA envia o texto do seu currículo para uma análise, tratamos como o texto enviado pelo site: usado naquela análise e não armazenado. Guardamos um registro de cada conexão (qual app e quando) para você ver e desconectar.",
+					"O que o app de IA faz com a conversa e com os resultados que lê segue os termos de privacidade da empresa que o oferece (por exemplo Anthropic ou OpenAI). O token de acesso dele dura uma hora e é renovado enquanto você usa; sem uso por 30 dias, a conexão termina. Você pode desconectá-lo quando quiser em Créditos e pagamento → Apps de IA conectados, e o acesso termina na hora.",
 				],
 			},
 			{

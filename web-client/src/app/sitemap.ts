@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		{ url: `${SITE_URL}${LANDING_PATH.en}`, lastModified, changeFrequency: "monthly", priority: 1, alternates: { languages } },
 		{ url: `${SITE_URL}${LANDING_PATH.pt}`, lastModified, changeFrequency: "monthly", priority: 1, alternates: { languages } },
 		{ url: `${SITE_URL}/privacy`, lastModified, changeFrequency: "yearly", priority: 0.3 },
+		{ url: `${SITE_URL}/terms`, lastModified, changeFrequency: "yearly", priority: 0.3 },
+		{ url: `${SITE_URL}/connect-ai`, lastModified, changeFrequency: "monthly", priority: 0.5 },
 		{ url: `${SITE_URL}/brand`, lastModified, changeFrequency: "yearly", priority: 0.3 },
 		{ url: `${SITE_URL}/register`, lastModified, changeFrequency: "yearly", priority: 0.5 },
 		{ url: `${SITE_URL}/login`, lastModified, changeFrequency: "yearly", priority: 0.3 },

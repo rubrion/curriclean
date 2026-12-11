@@ -125,3 +125,17 @@ export interface PaymentStatus {
 export interface CvParseResponse {
 	text: string;
 }
+
+/** What the AI-app consent page shows (GET /oauth/consent). */
+export interface ConsentInfo {
+	client: string;
+	client_domain: string | null;
+	redirect_host: string;
+	redirect_is_local: boolean;
+}
+
+/** AI apps connected over MCP (GET /mcp-grants). */
+export interface McpGrants {
+	url: string;
+	grants: { id: string; client: string; created_at: number }[];
+}

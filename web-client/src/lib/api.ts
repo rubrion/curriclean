@@ -9,6 +9,8 @@ import type {
 	ApplicationStatus,
 	ApplicationUpdate,
 	CvParseResponse,
+	ConsentInfo,
+	McpGrants,
 	MatchResponse,
 } from "./types";
 
@@ -94,6 +96,22 @@ export const api = {
 			method: "PATCH",
 			body: JSON.stringify(payload),
 		});
+	},
+
+	consentInfo(query: string): Promise<ConsentInfo> {
+		return request<ConsentInfo>(`/oauth/consent?${query}`, null);
+	},
+
+	consent(bearer: string | null | undefined, query: string, approve: boolean): Promise<{ redirect_to: string }> {
+		return request(`/oauth/consent`, bearer, { method: "POST", body: JSON.stringify({ query, approve }) });
+	},
+
+	mcpGrants(bearer: string | null | undefined): Promise<McpGrants> {
+		return request<McpGrants>(`/mcp-grants`, bearer);
+	},
+
+	revokeMcpGrant(bearer: string | null | undefined, id: string): Promise<void> {
+		return request<void>(`/mcp-grants/${encodeURIComponent(id)}`, bearer, { method: "DELETE" });
 	},
 
 	deleteAccount(bearer: string | null | undefined): Promise<void> {

@@ -15,6 +15,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { ConnectedApps } from "@/components/ConnectedApps";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -341,6 +342,8 @@ function BillingInner() {
 					)}
 				</CardContent>
 			</Card>
+
+			<ConnectedApps />
 
 			<Dialog open={checkout !== null} onOpenChange={(o) => !o && setCheckout(null)}>
 				<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
