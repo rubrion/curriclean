@@ -13,7 +13,7 @@ Public pages: [connect guide](https://curriclean.com/connect-ai), [privacy](http
 
 ## Reviewer account
 
-- Email `reviewer@curriclean.com`, password in `~/.config/curriclean/reviewer.env` (only there; mode 600). Email confirmed, no MFA, no email codes.
+- Email `reviewer@curriclean.com` (name "Alex Morgan", fictional), password in `~/.config/curriclean/reviewer.env` (only there; mode 600). Email confirmed, no MFA, no email codes.
 - Listed in `UNLIMITED_FOR` (`curriclean-api/wrangler.jsonc`): analyses never run out of credits during review.
 - Demo data: Northwind Freight (applied, fit analysis + tailored CV), Brightpath Health (interviewing), Tidepool Games (saved), Quanta Analytics (rejected, fit analysis). CV for test cases: `sample-cv.md`.
 - **While a review or listing is live: don't change the password, don't delete the account or its applications, don't remove it from `UNLIMITED_FOR`.**
