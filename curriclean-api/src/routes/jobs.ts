@@ -1,0 +1,131 @@
+import { Hono } from "hono";
+import { z } from "zod";
+import { ApplicationRow, Env, HonoVariables } from "../types";
+import { jwtMiddleware } from "../lib/auth";
+
+/**
+ * "Jobs for you": postings from harvest that fit the user's CV, and saving one
+ * as an application. The CV text goes to harvest for this one match and is not
+ * stored anywhere.
+ */
+const jobs = new Hono<{ Bindings: Env; Variables: HonoVariables }>();
+jobs.use("*", jwtMiddleware());
+
+const JOB_ID = /^[a-z0-9-]{1,32}:[A-Za-z0-9._-]{1,128}$/;
+
+const MatchSchema = z.object({
+  cv_text: z.string().min(50),
+  country: z.string().regex(/^[A-Z]{2}$/).optional(),
+  workplace: z.enum(["remote", "hybrid", "on-site"]).optional(),
+});
+
+// ── POST /jobs/match ──────────────────────────────────────────────────────────
+
+jobs.post("/match", async (c) => {
+  const parsed = MatchSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) {
+    return c.json({ detail: "VALIDATION_ERROR", errors: parsed.error.flatten() }, 422);
+  }
+  const { cv_text, country, workplace } = parsed.data;
+
+  let matches;
+  try {
+    matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, limit: 30 });
+  } catch (err) {
+    console.error("[jobs] match failed", err instanceof Error ? err.message : err);
+    return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
+  }
+
+  // Which of them the user already saved, to link to the application instead.
+  const saved = new Map<string, string>();
+  if (matches.length) {
+    const { results } = await c.env.DB.prepare(
+      `SELECT id, job_id FROM applications
+       WHERE user_id = ? AND job_id IN (SELECT value FROM json_each(?))`
+    )
+      .bind(c.get("userId"), JSON.stringify(matches.map((m) => m.id)))
+      .all<{ id: string; job_id: string }>();
+    for (const r of results) saved.set(r.job_id, r.id);
+  }
+
+  return c.json(
+    matches.map(({ score: _score, ...m }) => ({ ...m, application_id: saved.get(m.id) ?? null }))
+  );
+});
+
+// ── POST /jobs/save ───────────────────────────────────────────────────────────
+
+const SaveSchema = z.object({ job_id: z.string().regex(JOB_ID) });
+
+jobs.post("/save", async (c) => {
+  const parsed = SaveSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) {
+    return c.json({ detail: "VALIDATION_ERROR", errors: parsed.error.flatten() }, 422);
+  }
+  const userId = c.get("userId");
+  const { job_id } = parsed.data;
+
+  const existing = await c.env.DB.prepare("SELECT id FROM applications WHERE user_id = ? AND job_id = ?")
+    .bind(userId, job_id)
+    .first<{ id: string }>();
+  if (existing) return c.json({ application_id: existing.id });
+
+  let found;
+  try {
+    found = await c.env.HARVEST.job(job_id);
+  } catch (err) {
+    console.error("[jobs] lookup failed", err instanceof Error ? err.message : err);
+    return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
+  }
+  if (!found) return c.json({ detail: "NOT_FOUND" }, 404);
+  const { job } = found;
+
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  await c.env.DB.prepare(
+    `INSERT INTO applications (id, user_id, company, title, description, applied_at, status, job_id, job_url, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'saved', ?, ?, ?, ?)`
+  )
+    .bind(
+      id,
+      userId,
+      job.company.slice(0, 255),
+      job.title.slice(0, 255),
+      job.description || job.title,
+      now,
+      job_id,
+      job.url,
+      now,
+      now
+    )
+    .run();
+  return c.json({ application_id: id }, 201);
+});
+
+// ── GET /jobs/status/:application_id ──────────────────────────────────────────
+
+/**
+ * Whether the posting behind a saved application is still open. A posting
+ * closed over 30 days ago is looked up in harvest's archive, which takes a few
+ * seconds.
+ */
+jobs.get("/status/:application_id", async (c) => {
+  const app = await c.env.DB.prepare("SELECT job_id FROM applications WHERE id = ? AND user_id = ?")
+    .bind(c.req.param("application_id"), c.get("userId"))
+    .first<Pick<ApplicationRow, "job_id">>();
+  if (!app?.job_id) return c.json({ detail: "NOT_FOUND" }, 404);
+
+  let found;
+  try {
+    found = await c.env.HARVEST.job(app.job_id);
+  } catch (err) {
+    console.error("[jobs] status failed", err instanceof Error ? err.message : err);
+    return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
+  }
+  if (!found) return c.json({ open: null, closed_at: null });
+  // Only closed postings leave D1, so one found in the archive is closed.
+  const open = found.tier === "hot" && !found.job.removed_at;
+  return c.json({ open, closed_at: open ? null : (found.job.removed_at ?? null) });
+});
+
+export default jobs;

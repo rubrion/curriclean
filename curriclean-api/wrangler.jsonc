@@ -57,6 +57,13 @@
 	"ai": { "binding": "AI" },
 
 	/**
+	 * Job postings for "Jobs for you": the harvest Worker (rubrion/harvest),
+	 * RPC entrypoint HarvestApi. The CV text is sent for one match and is not
+	 * stored there either. `remote`: `wrangler dev` calls the deployed harvest.
+	 */
+	"services": [{ "binding": "HARVEST", "service": "harvest", "entrypoint": "HarvestApi", "remote": true }],
+
+	/**
 	 * Cloudflare Email Service — verification and password-reset emails.
 	 * curriclean.com is onboarded for Email Sending (SPF/DKIM/DMARC managed by
 	 * Cloudflare). `remote` makes `wrangler dev` send real email.

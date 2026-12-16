@@ -12,6 +12,9 @@ import type {
 	ConsentInfo,
 	McpGrants,
 	MatchResponse,
+	JobMatch,
+	JobStatus,
+	Workplace,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -148,6 +151,25 @@ export const api = {
 			method: "POST",
 			body: JSON.stringify({ cv_text: cvText, language }),
 		});
+	},
+
+	matchJobs(
+		bearer: string | null | undefined,
+		cvText: string,
+		filters: { country?: string; workplace?: Workplace },
+	): Promise<JobMatch[]> {
+		return request<JobMatch[]>(`/jobs/match`, bearer, {
+			method: "POST",
+			body: JSON.stringify({ cv_text: cvText, ...filters }),
+		});
+	},
+
+	saveJob(bearer: string | null | undefined, jobId: string): Promise<{ application_id: string }> {
+		return request(`/jobs/save`, bearer, { method: "POST", body: JSON.stringify({ job_id: jobId }) });
+	},
+
+	jobStatus(bearer: string | null | undefined, applicationId: string): Promise<JobStatus> {
+		return request<JobStatus>(`/jobs/status/${applicationId}`, bearer);
 	},
 
 	getStats(bearer: string | null | undefined): Promise<ApplicationStats> {

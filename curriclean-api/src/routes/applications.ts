@@ -40,6 +40,8 @@ function rowToResponse(row: ApplicationRow) {
     analysis_updated_at: row.analysis_updated_at,
     tailored: row.tailored ? JSON.parse(row.tailored) : null,
     tailored_updated_at: row.tailored_updated_at,
+    job_id: row.job_id,
+    job_url: row.job_url,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };

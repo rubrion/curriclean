@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	BriefcaseIcon,
 	ChevronsUpDownIcon,
 	CoinsIcon,
 	InfinityIcon,
@@ -53,6 +54,7 @@ const NAV: { href: string; label: TKey; icon: typeof ListIcon }[] = [
 	{ href: "/dashboard", label: "nav.dashboard", icon: LayoutDashboardIcon },
 	{ href: "/applications", label: "nav.applications", icon: ListIcon },
 	{ href: "/applications?view=board", label: "nav.board", icon: KanbanSquareIcon },
+	{ href: "/jobs", label: "nav.jobs", icon: BriefcaseIcon },
 	{ href: "/billing", label: "nav.billing", icon: CoinsIcon },
 ];
 

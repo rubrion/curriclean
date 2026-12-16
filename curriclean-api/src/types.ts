@@ -33,6 +33,8 @@ export interface ApplicationRow {
   tailored: string | null;
   tailored_hash: string | null;
   tailored_updated_at: string | null;
+  job_id: string | null;
+  job_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -73,6 +75,8 @@ export interface Env {
   AI: Ai;
   EMAIL: SendEmail;
   OAUTH_KV: KVNamespace;
+  /** Job postings: the harvest Worker's HarvestApi entrypoint (rubrion/harvest). */
+  HARVEST: Fetcher & HarvestApi;
   /** Injected by workers-oauth-provider (src/index.ts). */
   OAUTH_PROVIDER: import("@cloudflare/workers-oauth-provider").OAuthHelpers;
 
@@ -92,6 +96,46 @@ export interface Env {
   STRIPE_PUBLISHABLE_KEY?: string;
   /** Domain-check token from the OpenAI plugin dashboard. */
   OPENAI_APPS_CHALLENGE?: string;
+}
+
+// ── Harvest (service binding) ─────────────────────────────────────────────────
+
+/** A posting matched to a CV. Mirrors JobMatch in rubrion/harvest src/datasets/jobs/vectors.ts. */
+export interface JobMatch {
+  id: string;
+  score: number;
+  title: string;
+  company: string;
+  location: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  workplace: string | null;
+  employment_type: string | null;
+  url: string;
+  posted_at: string | null;
+  excerpt: string;
+}
+
+/** The fields of a posting this app reads, from D1 (hot) or the archive. */
+export interface HarvestJob {
+  id: string;
+  title: string;
+  company: string;
+  description: string;
+  url: string;
+  removed_at: string | null;
+}
+
+/** RPC methods of harvest's HarvestApi entrypoint that this app calls. */
+export interface HarvestApi {
+  matchJobs(query: {
+    text: string;
+    country?: string;
+    workplace?: "remote" | "hybrid" | "on-site";
+    limit?: number;
+  }): Promise<JobMatch[]>;
+  job(id: string): Promise<{ tier: "hot" | "archive"; job: HarvestJob } | null>;
 }
 
 // ── Hono context variable types ───────────────────────────────────────────────

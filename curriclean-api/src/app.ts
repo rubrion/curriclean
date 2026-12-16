@@ -6,6 +6,7 @@ import applicationRoutes from "./routes/applications";
 import matchRoutes from "./routes/match";
 import cvRoutes from "./routes/cv";
 import billingRoutes from "./routes/billing";
+import jobRoutes from "./routes/jobs";
 import stripeRoutes from "./routes/stripe";
 import mcpGrantRoutes from "./routes/mcp-grants";
 import authorizeRoutes from "./mcp/authorize";
@@ -51,6 +52,7 @@ app.route("/auth", authRoutes);
 app.route("/applications", applicationRoutes);
 app.route("/applications", matchRoutes);
 app.route("/cv", cvRoutes);
+app.route("/jobs", jobRoutes);
 app.route("/billing", billingRoutes);
 app.route("/stripe", stripeRoutes);
 // AI tools connected over MCP (src/mcp): list + disconnect.

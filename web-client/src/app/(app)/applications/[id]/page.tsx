@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, CalendarIcon, MoreHorizontalIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, CalendarIcon, ExternalLinkIcon, MoreHorizontalIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
@@ -12,6 +12,7 @@ import { ErrorAlert } from "@/components/ErrorAlert";
 import { MatchPanel } from "@/components/MatchPanel";
 import { PeoplePanel } from "@/components/PeoplePanel";
 import { TailorPanel } from "@/components/TailorPanel";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -36,7 +37,7 @@ import { api } from "@/lib/api";
 import { useI18n } from "@/i18n/client";
 import { errorKeys, toFriendlyError } from "@/lib/errors";
 import { formatDate, STATUS_META } from "@/lib/format";
-import { APPLICATION_STATUSES, type Application, type ApplicationStatus } from "@/lib/types";
+import { APPLICATION_STATUSES, type Application, type ApplicationStatus, type JobStatus } from "@/lib/types";
 import { useApiQuery } from "@/lib/useApiQuery";
 import { useBearer } from "@/lib/useBearer";
 import { cn } from "@/lib/utils";
@@ -113,6 +114,18 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
 									<CalendarIcon className="size-3.5" />
 									{formatDate(app.applied_at, intl)}
 								</span>
+								{app.job_url && (
+									<a
+										href={app.job_url}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="flex items-center gap-1 hover:text-foreground"
+									>
+										<ExternalLinkIcon className="size-3.5" />
+										{t("detail.originalPosting")}
+									</a>
+								)}
+								{app.job_id && <PostingStatus applicationId={app.id} />}
 							</div>
 						</div>
 					</div>
@@ -231,5 +244,23 @@ function DetailSkeleton() {
 				<Skeleton className="h-96 lg:col-span-3" />
 			</div>
 		</div>
+	);
+}
+
+/**
+ * Whether the posting a saved job came from is still open. One closed long ago
+ * is looked up in the archive, so this can take a few seconds; the
+ * application keeps its own copy of the description either way.
+ */
+function PostingStatus({ applicationId }: { applicationId: string }) {
+	const { t, intl } = useI18n();
+	const { data, error } = useApiQuery<JobStatus>(applicationId, (b) => api.jobStatus(b, applicationId));
+	if (error || data?.open === null) return null;
+	if (!data) return <span className="text-xs">{t("detail.postingChecking")}</span>;
+	if (data.open) return <Badge variant="secondary">{t("detail.postingOpen")}</Badge>;
+	return (
+		<Badge variant="outline" title={data.closed_at ? t("detail.postingClosedOn", { date: formatDate(data.closed_at, intl) }) : undefined}>
+			{t("detail.postingClosed")}
+		</Badge>
 	);
 }

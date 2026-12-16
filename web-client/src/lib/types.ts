@@ -26,8 +26,37 @@ export interface Application {
 	analysis_updated_at: string | null;
 	tailored: TailoredCv | null;
 	tailored_updated_at: string | null;
+	/** Set when saved from "Jobs for you": the posting and its page. */
+	job_id: string | null;
+	job_url: string | null;
 	created_at: string;
 	updated_at: string;
+}
+
+export type Workplace = "remote" | "hybrid" | "on-site";
+
+/** A job posting that fits the user's CV (best first). */
+export interface JobMatch {
+	id: string;
+	title: string;
+	company: string;
+	location: string | null;
+	city: string | null;
+	state: string | null;
+	country: string | null;
+	workplace: Workplace | null;
+	employment_type: string | null;
+	url: string;
+	posted_at: string | null;
+	excerpt: string;
+	/** The user's application for it, if already saved. */
+	application_id: string | null;
+}
+
+export interface JobStatus {
+	/** null: the posting can't be found any more. */
+	open: boolean | null;
+	closed_at: string | null;
 }
 
 export interface ApplicationCreate {
