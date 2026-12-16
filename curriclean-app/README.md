@@ -30,7 +30,7 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 npm run apk:debug
 
 ## Release on Google Play (Codemagic)
 
-`codemagic.yaml` at the repo root builds the signed AAB with the team keystore `rubrion-release` and publishes it with `fastlane supply`: the `production` branch goes to the production track, any other branch to internal testing. One-time setup:
+`codemagic.yaml` at the repo root builds the signed AAB with the team keystore `rubrion-release` and publishes it with `fastlane supply`: a build of a `curriclean-app-vX.Y.Z` tag (pushed by the release engine) goes to the production track by itself; a build started by hand, from any branch, goes to internal testing. One-time setup:
 
 1. Play Console: create the app `com.curriclean`, give the Play service account access.
 2. Codemagic: add this repo (type Ionic/Capacitor) and an env group `curriclean` with the secure variable `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` (the service-account JSON).

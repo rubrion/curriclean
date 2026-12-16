@@ -17,8 +17,9 @@
 #       GCLOUD_SERVICE_ACCOUNT_CREDENTIALS  secure  the Play service account JSON
 #                                                   (whole file); it needs access
 #                                                   to com.curriclean in Play Console
-#   - The Play track follows the branch in the publish step: production branch
-#     -> production track, every other branch -> internal.
+#   - Releases are tags: a build of a release tag (pushed by the release
+#     engine) publishes to Play production (and App Store review); a manual
+#     build of any branch goes to Play internal / TestFlight. No production branch.
 #
 # Release notes: curriclean-app/store/whatsnew/<locale>.txt (en-US, pt-BR), at
 # most 500 characters each. Edit them before each store build: they become
@@ -34,6 +35,18 @@ workflows:
     name: CurriClean · Android · Google Play (AAB)
     max_build_duration: 45
     instance_type: mac_mini_m2
+
+    # Releases start by themselves: the release engine (GitHub Actions,
+    # Conventional Commits) bumps the version on main and pushes a
+    # curriclean-app-v<version> tag; Codemagic builds that tag and publishes to the
+    # stores' production. Manual builds from the Codemagic UI (any branch)
+    # go to internal testing / TestFlight only.
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'curriclean-app-v*'
+      cancel_previous_builds: true
 
     environment:
       node: 22
@@ -97,9 +110,9 @@ workflows:
 
       - name: Publish AAB to Google Play
         script: |
-          # Track follows the branch (declarative publishing can't read a runtime
-          # var): production branch -> production track, else -> internal.
-          if [ "$CM_BRANCH" = "production" ]; then TRACK=production; else TRACK=internal; fi
+          # Track follows the build (declarative publishing can't read a runtime
+          # var): release tag -> production track, manual build -> internal.
+          if [ -n "$CM_TAG" ]; then TRACK=production; else TRACK=internal; fi
           echo "Publishing $PACKAGE_NAME to track: $TRACK"
           printf '%s' "$GCLOUD_SERVICE_ACCOUNT_CREDENTIALS" > play-key.json
           fastlane supply \
@@ -120,7 +133,7 @@ workflows:
 
     publishing:
       # Google Play upload is scripted above (fastlane supply) so the track can
-      # follow the branch. If com.curriclean has never had a production release,
+      # follow the build. If com.curriclean has never had a production release,
       # Google may require the first one as a draft ("Only releases with status
       # draft may be created on draft app"): create it manually in the Console
       # once, then the scripted completed releases work.
