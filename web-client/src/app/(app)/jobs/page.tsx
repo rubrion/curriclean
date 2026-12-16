@@ -25,8 +25,8 @@ import type { JobMatch, Workplace } from "@/lib/types";
 import { useBearer } from "@/lib/useBearer";
 
 const WORKPLACES: Workplace[] = ["remote", "hybrid", "on-site"];
-/** Countries with the most postings in harvest (2026-12-16), Brazil first. */
-const COUNTRIES = ["BR", "US", "GB", "CA", "DE", "MX", "CO", "ES", "FR", "IE", "NL", "IN", "SG", "JP", "AU"];
+/** Countries with the most postings in harvest (2026-12-16), Brazil and Portugal first. */
+const COUNTRIES = ["BR", "PT", "US", "GB", "CA", "DE", "MX", "CO", "ES", "FR", "IE", "NL", "IN", "SG", "JP", "AU"];
 
 function regionName(code: string, intl: string): string {
 	return new Intl.DisplayNames([intl], { type: "region" }).of(code) ?? code;
