@@ -25,10 +25,16 @@ import type { JobMatch, Workplace } from "@/lib/types";
 import { useBearer } from "@/lib/useBearer";
 
 const WORKPLACES: Workplace[] = ["remote", "hybrid", "on-site"];
+/** Countries with the most postings in harvest (2026-12-16), Brazil first. */
+const COUNTRIES = ["BR", "US", "GB", "CA", "DE", "MX", "CO", "ES", "FR", "IE", "NL", "IN", "SG", "JP", "AU"];
+
+function regionName(code: string, intl: string): string {
+	return new Intl.DisplayNames([intl], { type: "region" }).of(code) ?? code;
+}
 
 export default function JobsPage() {
 	const bearer = useBearer();
-	const { t } = useI18n();
+	const { t, intl } = useI18n();
 	// CV text lives only in memory, like on an application: sent for each search, never stored.
 	const [cvText, setCvText] = useState("");
 	const [country, setCountry] = useState("any");
@@ -78,7 +84,11 @@ export default function JobsPage() {
 										</SelectTrigger>
 										<SelectContent>
 											<SelectItem value="any">{t("jobs.countryAny")}</SelectItem>
-											<SelectItem value="BR">{t("jobs.countryBR")}</SelectItem>
+											{COUNTRIES.map((c) => (
+												<SelectItem key={c} value={c}>
+													{regionName(c, intl)}
+												</SelectItem>
+											))}
 										</SelectContent>
 									</Select>
 								</div>
