@@ -189,3 +189,36 @@
 	background-color: var(--primary);
 	aspect-ratio: 914 / 1306;
 }
+
+/* Landing marquee: rows of tiles drifting endlessly (no pause on hover). Each
+   row holds the same run twice and slides by one run. Reduced motion: the
+   strip hides and the static list shows. */
+@keyframes marquee {
+	to {
+		transform: translateX(calc(-100% - var(--marquee-gap)));
+	}
+}
+.marquee {
+	--marquee-gap: 1rem;
+	mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-run {
+	animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+.marquee-row[data-dir="right"] .marquee-run {
+	animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+	.marquee {
+		display: none;
+	}
+	.marquee-static {
+		display: flex;
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+		white-space: normal;
+	}
+}

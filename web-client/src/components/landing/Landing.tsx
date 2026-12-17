@@ -17,6 +17,7 @@ import Link from "next/link";
 import { GUIDE, MCP_URL } from "@/components/ai-guide/copy";
 import { CopyButton } from "@/components/ai-guide/CopyButton";
 import { FlowDiagram } from "@/components/ai-guide/FlowDiagram";
+import { JobSources } from "@/components/landing/JobSources";
 import { LandingLangLink } from "@/components/landing/LandingLangLink";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -190,6 +191,16 @@ export function Landing({ locale, signedIn }: { locale: Locale; signedIn: boolea
 								</Card>
 							))}
 						</div>
+					</div>
+				</section>
+
+				{/* Where the jobs come from */}
+				<section id="jobs" className="scroll-mt-20 py-20">
+					<div className="mx-auto max-w-6xl px-4 sm:px-6">
+						<SectionHeading title={t("landing.jobs.title")} subtitle={t("landing.jobs.subtitle")} />
+					</div>
+					<div className="mx-auto mt-10 max-w-7xl">
+						<JobSources locale={locale} />
 					</div>
 				</section>
 
