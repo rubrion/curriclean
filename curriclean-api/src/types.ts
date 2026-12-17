@@ -125,6 +125,11 @@ export interface HarvestJob {
   description: string;
   url: string;
   removed_at: string | null;
+  location?: string | null;
+  country?: string | null;
+  workplace?: string | null;
+  employment_type?: string | null;
+  posted_at?: string | null;
 }
 
 /** RPC methods of harvest's HarvestApi entrypoint that this app calls. */

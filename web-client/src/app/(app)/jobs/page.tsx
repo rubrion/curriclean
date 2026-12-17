@@ -69,7 +69,20 @@ export default function JobsPage() {
 
 	return (
 		<div>
-			<PageHeader title={t("jobs.title")} description={t("jobs.subtitle")} />
+			<PageHeader
+				title={t("jobs.title")}
+				description={
+					<>
+						{t("jobs.subtitle")}{" "}
+						<span className="mt-1 block">
+							{t("jobs.ownAi")}{" "}
+							<Link href="/connect-ai" target="_blank" rel="noopener" className="font-medium text-primary underline-offset-4 hover:underline">
+								{t("jobs.ownAiLink")}
+							</Link>
+						</span>
+					</>
+				}
+			/>
 			<div className="grid gap-6 lg:grid-cols-5">
 				<div className="flex flex-col gap-4 lg:col-span-2">
 					<CvInput value={cvText} onChange={setCvText} />

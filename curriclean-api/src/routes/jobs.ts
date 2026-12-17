@@ -17,6 +17,7 @@ const MatchSchema = z.object({
   cv_text: z.string().min(50),
   country: z.string().regex(/^[A-Z]{2}$/).optional(),
   workplace: z.enum(["remote", "hybrid", "on-site"]).optional(),
+  limit: z.number().int().min(1).max(30).default(30),
 });
 
 // ── POST /jobs/match ──────────────────────────────────────────────────────────
@@ -26,11 +27,11 @@ jobs.post("/match", async (c) => {
   if (!parsed.success) {
     return c.json({ detail: "VALIDATION_ERROR", errors: parsed.error.flatten() }, 422);
   }
-  const { cv_text, country, workplace } = parsed.data;
+  const { cv_text, country, workplace, limit } = parsed.data;
 
   let matches;
   try {
-    matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, limit: 30 });
+    matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, limit });
   } catch (err) {
     console.error("[jobs] match failed", err instanceof Error ? err.message : err);
     return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
@@ -100,6 +101,51 @@ jobs.post("/save", async (c) => {
     )
     .run();
   return c.json({ application_id: id }, 201);
+});
+
+// ── GET /jobs/posting?id= ─────────────────────────────────────────────────────
+
+/** Longest description returned: enough for any real posting, bounded for AI apps (MCP get_job). */
+const DESCRIPTION_CHARS = 15_000;
+
+/**
+ * One posting in full, open or closed (a posting closed over 30 days ago
+ * comes from harvest's archive, a few seconds slower). Ids contain a colon,
+ * so the id is a query parameter.
+ */
+jobs.get("/posting", async (c) => {
+  const jobId = c.req.query("id") ?? "";
+  if (!JOB_ID.test(jobId)) return c.json({ detail: "VALIDATION_ERROR" }, 422);
+
+  let found;
+  try {
+    found = await c.env.HARVEST.job(jobId);
+  } catch (err) {
+    console.error("[jobs] posting failed", err instanceof Error ? err.message : err);
+    return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
+  }
+  if (!found) return c.json({ detail: "NOT_FOUND" }, 404);
+  const { job } = found;
+  const saved = await c.env.DB.prepare("SELECT id FROM applications WHERE user_id = ? AND job_id = ?")
+    .bind(c.get("userId"), jobId)
+    .first<{ id: string }>();
+  const open = found.tier === "hot" && !job.removed_at;
+
+  return c.json({
+    id: job.id,
+    title: job.title,
+    company: job.company,
+    location: job.location ?? null,
+    country: job.country ?? null,
+    workplace: job.workplace ?? null,
+    employment_type: job.employment_type ?? null,
+    posted_at: job.posted_at ?? null,
+    url: job.url,
+    open,
+    closed_at: open ? null : (job.removed_at ?? null),
+    description: (job.description ?? "").slice(0, DESCRIPTION_CHARS),
+    application_id: saved?.id ?? null,
+  });
 });
 
 // ── GET /jobs/status/:application_id ──────────────────────────────────────────

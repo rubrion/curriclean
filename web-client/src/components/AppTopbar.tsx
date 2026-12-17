@@ -1,6 +1,6 @@
 "use client";
 
-import { CoinsIcon } from "lucide-react";
+import { CoinsIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -21,6 +21,13 @@ export function AppTopbar() {
 			<SidebarTrigger className="-ml-1" />
 			<Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
 			<div className="flex-1" />
+			<Button asChild variant="outline" size="sm" className="gap-1.5 rounded-full border-primary/30 text-primary hover:text-primary">
+				<Link href="/connect-ai" target="_blank" rel="noopener" title={t("topbar.aiTitle")}>
+					<SparklesIcon />
+					<span className="hidden sm:inline">{t("topbar.ai")}</span>
+					<span className="sm:hidden">MCP</span>
+				</Link>
+			</Button>
 			{billing && !billing.unlimited && !storeApp && (
 				<Button asChild variant="outline" size="sm" className="gap-1.5 rounded-full">
 					<Link href="/billing">

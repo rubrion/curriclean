@@ -10,7 +10,7 @@ Copy each field below. Everything is in English because reviewers and the direct
 
 ## 2. Tools
 
-Synced from the server. All 9 tools have a `title` and the three hints
+Synced from the server. All 12 tools have a `title` and the three hints
 (`readOnlyHint`, `destructiveHint`, `openWorldHint`), in `curriclean-api/src/mcp/server.ts`.
 
 ## 3. Listing
@@ -24,6 +24,7 @@ Synced from the server. All 9 tools have a `title` and the three hints
   CurriClean is a job application tracker that checks how well your CV fits each job. Paste a job posting into Claude and it saves it to your CurriClean board; share your CV and CurriClean scores the fit from 0 to 100, with your strengths, your gaps and likely interview questions, then suggests a new headline, summary and rewritten CV bullets aimed at those gaps.
 
   With the connector, Claude can:
+  - find open jobs that fit your CV, read any posting in full and save it to your board
   - list and read your applications, their status and their analyses
   - save new jobs, update their status (saved, applied, interviewing, offer, rejected, withdrawn) and delete them
   - run a fit analysis of your CV against a job (1 credit)
@@ -45,9 +46,9 @@ Synced from the server. All 9 tools have a `title` and the three hints
 
 ## 4. Use cases
 
-- **Primary use cases**: saving job postings to a tracker from the chat; checking how well a CV fits a job before applying; rewriting CV bullets for a specific job; preparing for interviews with the questions and gaps found; keeping application statuses current.
+- **Primary use cases**: finding open jobs that fit the user's CV and comparing them with it; saving job postings to a tracker from the chat; checking how well a CV fits a job before applying; rewriting CV bullets for a specific job; preparing for interviews with the questions and gaps found; keeping application statuses current.
 - **What users need before connecting**: a free CurriClean account (email confirmed, or Google/GitHub/Microsoft sign-in). No paid plan; AI runs use the free daily credit or prepaid credits.
-- **Reads, writes or both**: both. Read tools: list_applications, get_application, get_stats, get_credits. Write tools: create_application, update_application, delete_application, analyze_fit, tailor_cv.
+- **Reads, writes or both**: both. Read tools: find_jobs, get_job, list_applications, get_application, get_stats, get_credits. Write tools: save_job, create_application, update_application, delete_application, analyze_fit, tailor_cv.
 
 ## 5. Company
 

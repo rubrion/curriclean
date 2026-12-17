@@ -14,6 +14,9 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
+import { GUIDE, MCP_URL } from "@/components/ai-guide/copy";
+import { CopyButton } from "@/components/ai-guide/CopyButton";
+import { FlowDiagram } from "@/components/ai-guide/FlowDiagram";
 import { LandingLangLink } from "@/components/landing/LandingLangLink";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -52,6 +55,7 @@ export function Landing({ locale, signedIn }: { locale: Locale; signedIn: boolea
 	const t = (key: TKey, vars?: Record<string, string | number>) => translate(dictionaries[locale], key, vars);
 	const other: Locale = locale === "pt" ? "en" : "pt";
 	const startHref = signedIn ? "/dashboard" : "/register";
+	const g = GUIDE[locale];
 
 	const jsonLd = [
 		{
@@ -94,6 +98,9 @@ export function Landing({ locale, signedIn }: { locale: Locale; signedIn: boolea
 						<a href="#features" className="hover:text-foreground">
 							{t("landing.nav.features")}
 						</a>
+						<a href="#ai" className="hover:text-foreground">
+							{g.landing.eyebrow}
+						</a>
 						<a href="#pricing" className="hover:text-foreground">
 							{t("landing.nav.pricing")}
 						</a>
@@ -102,6 +109,12 @@ export function Landing({ locale, signedIn }: { locale: Locale; signedIn: boolea
 						</a>
 					</nav>
 					<div className="ml-auto flex items-center gap-1 sm:gap-2">
+						<Button asChild variant="outline" size="sm" className="gap-1 rounded-full border-primary/30 px-2.5 text-xs font-semibold text-primary hover:text-primary">
+							<Link href="/connect-ai" title={g.navMcpTitle}>
+								<SparklesIcon />
+								{g.navMcp}
+							</Link>
+						</Button>
 						<Button asChild variant="ghost" size="sm" className="px-2 text-xs font-semibold">
 							<LandingLangLink locale={other}>{other === "pt" ? "PT" : "EN"}</LandingLangLink>
 						</Button>
@@ -198,6 +211,48 @@ export function Landing({ locale, signedIn }: { locale: Locale; signedIn: boolea
 								</li>
 							))}
 						</ol>
+					</div>
+				</section>
+
+				{/* Bring your own AI (MCP) */}
+				<section id="ai" className="scroll-mt-20 border-y bg-accent/30 py-20">
+					<div className="mx-auto max-w-6xl px-4 sm:px-6">
+						<div className="flex flex-col items-center text-center">
+							<Badge variant="secondary" className="gap-1">
+								<SparklesIcon className="size-3.5" />
+								{g.landing.eyebrow}
+							</Badge>
+							<h2 className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{g.landing.title}</h2>
+							<p className="mt-3 max-w-2xl text-muted-foreground">{g.landing.lead}</p>
+						</div>
+						<div className="mt-10">
+							<FlowDiagram g={g} />
+						</div>
+						<ol className="mt-8 grid gap-4 md:grid-cols-3">
+							{g.landing.steps.map((s, i) => (
+								<li key={s.title} className="flex gap-3 rounded-2xl border bg-card p-5">
+									<span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-xs font-semibold text-primary-foreground">
+										{i + 1}
+									</span>
+									<span>
+										<strong className="block">{s.title}</strong>
+										<span className="text-sm text-muted-foreground">{s.body}</span>
+									</span>
+								</li>
+							))}
+						</ol>
+						<div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+							<div className="flex w-full max-w-md items-center gap-3 rounded-2xl border bg-card p-2 pl-4">
+								<code className="min-w-0 flex-1 truncate font-mono text-sm">{MCP_URL}</code>
+								<CopyButton text={MCP_URL} label={g.copy} copiedLabel={g.copied} />
+							</div>
+							<Button asChild size="lg">
+								<Link href="/connect-ai">
+									{g.landing.guide}
+									<ArrowRightIcon />
+								</Link>
+							</Button>
+						</div>
 					</div>
 				</section>
 

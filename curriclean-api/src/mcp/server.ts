@@ -36,6 +36,8 @@ function explain(status: number, body: Record<string, unknown>): string {
       return "The account reached today's AI usage limit. It resets at midnight UTC.";
     case "ANALYSIS_REQUIRED":
       return "This application has no fit analysis yet; tailoring targets the gaps that analysis finds.";
+    case "JOBS_UNAVAILABLE":
+      return "CurriClean's job listings didn't answer this time. Trying again usually works.";
     case "LLM_ERROR":
       return "The AI model didn't answer this time. Trying again usually works.";
     case "VALIDATION_ERROR":
@@ -92,13 +94,16 @@ function buildServer(call: Call): McpServer {
     { name: "CurriClean", version: "1.0.0" },
     {
       instructions:
-        "CurriClean tracks job applications and checks how well a CV fits each job. Typical flow: save the job " +
-        "(company, title, full job description) with create_application, run analyze_fit with the user's CV text, " +
-        "then tailor_cv for rewritten bullets that address the gaps. Ask the user for their CV text when you don't " +
-        "have it; it is never stored. Use only the user's own CV: CurriClean helps a job seeker prepare their own " +
-        "applications and is not for screening, scoring or ranking other people. analyze_fit and tailor_cv use the " +
-        "user's credits (get_credits shows the balance); re-running with the same CV returns the saved result. " +
-        "Keep statuses current with update_application as the user moves through the process.",
+        "CurriClean helps a job seeker find open jobs, track applications and check how well their CV fits each job. " +
+        "To find jobs: find_jobs with the user's CV text returns open postings that fit it, best first; get_job gives " +
+        "one posting in full. There are two ways to check fit. You can compare the CV with the posting yourself after " +
+        "get_job: nothing is saved. Or save it with save_job (or create_application for a job found elsewhere, with " +
+        "its full description) and run analyze_fit, which stores a fit score, strengths, gaps and interview questions " +
+        "on the application and uses the user's credits (get_credits shows the balance); tailor_cv then rewrites CV " +
+        "bullets for the gaps. Ask the user for their CV text when you don't have it; it is used for each call and " +
+        "never stored. Use only the user's own CV: CurriClean helps a job seeker with their own search and is not for " +
+        "screening, scoring or ranking other people. Keep statuses current with update_application as the user moves " +
+        "through the process.",
     }
   );
 
@@ -219,6 +224,86 @@ function buildServer(call: Call): McpServer {
     async ({ application_id }) => {
       const r = await call("DELETE", `/applications/${encodeURIComponent(application_id)}`);
       return r.ok ? text({ deleted: application_id }) : error(explain(r.status, r.data));
+    }
+  );
+
+  const jobIdInput = {
+    job_id: z.string().regex(/^[a-z0-9-]{1,32}:[A-Za-z0-9._-]{1,128}$/).describe("Posting id from find_jobs, e.g. 'gupy:11865111'."),
+  };
+
+  server.registerTool(
+    "find_jobs",
+    {
+      title: "Find jobs that fit my CV",
+      description:
+        "Open job postings that fit the user's own CV, best first, from company career pages and job boards " +
+        "(mostly Brazil, plus the US, Europe and Portugal). Returns each posting's id, title, company, location, " +
+        "work model, link, a short excerpt and, if the user already saved it, its application id. Use get_job for a " +
+        "posting's full description. For the user's own job search only.",
+      inputSchema: {
+        cv_text: z.string().min(50).describe("The signed-in user's own CV as plain text, which they shared in the chat. Used for this search only; CurriClean never stores it."),
+        country: z.string().regex(/^[A-Z]{2}$/).optional().describe("Only postings in this country, as an ISO code: BR, PT, US, GB, DE…"),
+        workplace: z.enum(["remote", "hybrid", "on-site"]).optional().describe("Only postings with this work model."),
+        limit: z.number().int().min(1).max(30).default(10).describe("How many postings, 1 to 30."),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    },
+    async (args) => {
+      const r = await call("POST", "/jobs/match", args);
+      if (!r.ok) return error(explain(r.status, r.data));
+      const jobs = r.data as any[];
+      if (jobs.length === 0) return text("No open postings fit these filters. Try without the country or work model.");
+      return text(
+        jobs.map((j) => ({
+          job_id: j.id,
+          title: j.title,
+          company: j.company,
+          location: j.location ?? ([j.city, j.state].filter(Boolean).join(", ") || null),
+          country: j.country,
+          workplace: j.workplace,
+          posted_at: j.posted_at,
+          url: j.url,
+          excerpt: j.excerpt,
+          saved_as_application: j.application_id,
+        }))
+      );
+    }
+  );
+
+  server.registerTool(
+    "get_job",
+    {
+      title: "Get a job posting",
+      description:
+        "One job posting in full: title, company, location, work model, link, whether it is still open, and its full " +
+        "description, to compare with the user's CV. A posting that closed over a month ago is fetched from the " +
+        "archive and takes a few seconds.",
+      inputSchema: jobIdInput,
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ job_id }) => {
+      const r = await call("GET", `/jobs/posting?id=${encodeURIComponent(job_id)}`);
+      if (r.status === 404) return error("No posting with that id.");
+      return r.ok ? text(r.data) : error(explain(r.status, r.data));
+    }
+  );
+
+  server.registerTool(
+    "save_job",
+    {
+      title: "Save a job to my applications",
+      description:
+        "Saves a posting from find_jobs to the user's tracker as a 'saved' application with its full description and " +
+        "link, or returns the existing application if it was saved before. analyze_fit and tailor_cv then work on it.",
+      inputSchema: jobIdInput,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ job_id }) => {
+      const r = await call("POST", "/jobs/save", { job_id });
+      if (r.status === 404) return error("No posting with that id.");
+      if (!r.ok) return error(explain(r.status, r.data));
+      const id = r.data.application_id;
+      return text({ application_id: id, open_in_curriclean: `${SITE}/applications/${id}` });
     }
   );
 
