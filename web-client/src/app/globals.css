@@ -204,6 +204,13 @@
 }
 .marquee-run {
 	animation: marquee var(--marquee-duration, 60s) linear infinite;
+	/* Own compositor layer: without it Chrome repaints the rows under the
+	   edge mask on some frames, which shows as a blink. */
+	will-change: transform;
+	backface-visibility: hidden;
+}
+.marquee-row {
+	contain: paint;
 }
 .marquee-row[data-dir="right"] .marquee-run {
 	animation-direction: reverse;

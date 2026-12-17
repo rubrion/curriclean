@@ -141,6 +141,10 @@ export interface HarvestApi {
     limit?: number;
   }): Promise<JobMatch[]>;
   job(id: string): Promise<{ tier: "hot" | "archive"; job: HarvestJob } | null>;
+  catalog(perSource?: number): Promise<{
+    sources: { source: string; open: number }[];
+    companies: { source: string; company: string; open: number }[];
+  }>;
 }
 
 // ── Hono context variable types ───────────────────────────────────────────────
