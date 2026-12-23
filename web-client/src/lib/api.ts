@@ -14,6 +14,7 @@ import type {
 	MatchResponse,
 	JobMatch,
 	JobStatus,
+	Seniority,
 	Workplace,
 } from "./types";
 
@@ -156,7 +157,7 @@ export const api = {
 	matchJobs(
 		bearer: string | null | undefined,
 		cvText: string,
-		filters: { country?: string; workplace?: Workplace },
+		filters: { country?: string; state?: string; workplace?: Workplace; seniority?: Seniority },
 	): Promise<JobMatch[]> {
 		return request<JobMatch[]>(`/jobs/match`, bearer, {
 			method: "POST",

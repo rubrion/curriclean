@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { ApplicationRow, Env, HonoVariables } from "../types";
+import { ApplicationRow, Env, HonoVariables, SENIORITIES } from "../types";
 import { jwtMiddleware } from "../lib/auth";
 
 /**
@@ -17,6 +17,9 @@ const MatchSchema = z.object({
   cv_text: z.string().min(50),
   country: z.string().regex(/^[A-Z]{2}$/).optional(),
   workplace: z.enum(["remote", "hybrid", "on-site"]).optional(),
+  seniority: z.enum(SENIORITIES).optional(),
+  // A Brazilian state (UF); only with country BR.
+  state: z.string().regex(/^[A-Z]{2}$/).optional(),
   limit: z.number().int().min(1).max(30).default(30),
 });
 
@@ -27,11 +30,12 @@ jobs.post("/match", async (c) => {
   if (!parsed.success) {
     return c.json({ detail: "VALIDATION_ERROR", errors: parsed.error.flatten() }, 422);
   }
-  const { cv_text, country, workplace, limit } = parsed.data;
+  const { cv_text, country, workplace, seniority, limit } = parsed.data;
+  const state = country === "BR" ? parsed.data.state : undefined;
 
   let matches;
   try {
-    matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, limit });
+    matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, seniority, state, limit });
   } catch (err) {
     console.error("[jobs] match failed", err instanceof Error ? err.message : err);
     return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
@@ -140,6 +144,10 @@ jobs.get("/posting", async (c) => {
     workplace: job.workplace ?? null,
     employment_type: job.employment_type ?? null,
     posted_at: job.posted_at ?? null,
+    seniority: job.seniority ?? null,
+    salary: job.salary_currency
+      ? { min: job.salary_min ?? null, max: job.salary_max ?? null, currency: job.salary_currency, period: job.salary_period ?? "month" }
+      : null,
     url: job.url,
     open,
     closed_at: open ? null : (job.removed_at ?? null),

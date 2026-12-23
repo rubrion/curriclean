@@ -11,7 +11,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { z } from "zod";
 import app from "../app";
 import { signJwt } from "../lib/auth";
-import { Env } from "../types";
+import { Env, SENIORITIES } from "../types";
 
 /** What the OAuth grant carries (mcp/authorize.ts). */
 export interface McpProps {
@@ -238,12 +238,15 @@ function buildServer(call: Call): McpServer {
       description:
         "Open job postings that fit the user's own CV, best first, from company career pages and job boards " +
         "(mostly Brazil, plus the US, Europe and Portugal). Returns each posting's id, title, company, location, " +
-        "work model, link, a short excerpt and, if the user already saved it, its application id. Use get_job for a " +
+        "work model, seniority, pay (as posted, or else a typical range from similar postings, marked as an estimate), " +
+        "link, a short excerpt and, if the user already saved it, its application id. Use get_job for a " +
         "posting's full description. For the user's own job search only.",
       inputSchema: {
         cv_text: z.string().min(50).describe("The signed-in user's own CV as plain text, which they shared in the chat. Used for this search only; CurriClean never stores it."),
         country: z.string().regex(/^[A-Z]{2}$/).optional().describe("Only postings in this country, as an ISO code: BR, PT, US, GB, DE…"),
         workplace: z.enum(["remote", "hybrid", "on-site"]).optional().describe("Only postings with this work model."),
+        seniority: z.enum(SENIORITIES).optional().describe("Only postings at this level: intern (internships, apprenticeships), junior, mid, senior, lead (tech lead, staff, specialist) or manager (coordinator, manager, head, director)."),
+        state: z.string().regex(/^[A-Z]{2}$/).optional().describe("Only postings in this Brazilian state, as its UF: SP, RJ, MG… Needs country BR."),
         limit: z.number().int().min(1).max(30).default(10).describe("How many postings, 1 to 30."),
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
@@ -252,7 +255,7 @@ function buildServer(call: Call): McpServer {
       const r = await call("POST", "/jobs/match", args);
       if (!r.ok) return error(explain(r.status, r.data));
       const jobs = r.data as any[];
-      if (jobs.length === 0) return text("No open postings fit these filters. Try without the country or work model.");
+      if (jobs.length === 0) return text("No open postings fit these filters. Try without the state, seniority, country or work model.");
       return text(
         jobs.map((j) => ({
           job_id: j.id,
@@ -261,6 +264,18 @@ function buildServer(call: Call): McpServer {
           location: j.location ?? ([j.city, j.state].filter(Boolean).join(", ") || null),
           country: j.country,
           workplace: j.workplace,
+          seniority: j.seniority,
+          salary: j.salary
+            ? { min: j.salary.min, max: j.salary.max, currency: j.salary.currency, period: j.salary.period }
+            : null,
+          salary_estimate: j.salary_estimate
+            ? {
+                per_month: { low: j.salary_estimate.p25, typical: j.salary_estimate.p50, high: j.salary_estimate.p75 },
+                currency: j.salary_estimate.currency,
+                based_on_postings: j.salary_estimate.n,
+                note: "Not stated in the posting: typical pay of similar postings that do state it.",
+              }
+            : null,
           posted_at: j.posted_at,
           url: j.url,
           excerpt: j.excerpt,

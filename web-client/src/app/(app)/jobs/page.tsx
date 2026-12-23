@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkCheckIcon, BookmarkPlusIcon, BriefcaseIcon, ExternalLinkIcon, MapPinIcon, SearchIcon } from "lucide-react";
+import { BanknoteIcon, BookmarkCheckIcon, BookmarkPlusIcon, BriefcaseIcon, ExternalLinkIcon, MapPinIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -21,15 +21,32 @@ import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { errorKeys, type FriendlyError, toFriendlyError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
-import type { JobMatch, Workplace } from "@/lib/types";
+import type { JobMatch, Seniority, Workplace } from "@/lib/types";
 import { useBearer } from "@/lib/useBearer";
 
 const WORKPLACES: Workplace[] = ["remote", "hybrid", "on-site"];
+const SENIORITIES: Seniority[] = ["intern", "junior", "mid", "senior", "lead", "manager"];
+/** Brazilian states (UF), offered when the country is Brazil. */
+const BR_STATES: [string, string][] = [
+	["AC", "Acre"], ["AL", "Alagoas"], ["AP", "Amapá"], ["AM", "Amazonas"], ["BA", "Bahia"], ["CE", "Ceará"],
+	["DF", "Distrito Federal"], ["ES", "Espírito Santo"], ["GO", "Goiás"], ["MA", "Maranhão"], ["MT", "Mato Grosso"],
+	["MS", "Mato Grosso do Sul"], ["MG", "Minas Gerais"], ["PA", "Pará"], ["PB", "Paraíba"], ["PR", "Paraná"],
+	["PE", "Pernambuco"], ["PI", "Piauí"], ["RJ", "Rio de Janeiro"], ["RN", "Rio Grande do Norte"],
+	["RS", "Rio Grande do Sul"], ["RO", "Rondônia"], ["RR", "Roraima"], ["SC", "Santa Catarina"], ["SP", "São Paulo"],
+	["SE", "Sergipe"], ["TO", "Tocantins"],
+];
 /** Countries with the most postings in harvest (2026-12-16), Brazil and Portugal first. */
 const COUNTRIES = ["BR", "PT", "US", "GB", "CA", "DE", "MX", "CO", "ES", "FR", "IE", "NL", "IN", "SG", "JP", "AU"];
 
 function regionName(code: string, intl: string): string {
 	return new Intl.DisplayNames([intl], { type: "region" }).of(code) ?? code;
+}
+
+/** "R$ 8.000 – R$ 12.000", "US$ 120.000", in the user's locale, no cents. */
+function moneyRange(min: number | null, max: number | null, currency: string, intl: string): string {
+	const f = new Intl.NumberFormat(intl, { style: "currency", currency, maximumFractionDigits: 0 });
+	if (min !== null && max !== null && min !== max) return `${f.format(min)} – ${f.format(max)}`;
+	return f.format((min ?? max)!);
 }
 
 export default function JobsPage() {
@@ -38,7 +55,9 @@ export default function JobsPage() {
 	// CV text lives only in memory, like on an application: sent for each search, never stored.
 	const [cvText, setCvText] = useState("");
 	const [country, setCountry] = useState("any");
+	const [state, setState] = useState("any");
 	const [workplace, setWorkplace] = useState("any");
+	const [seniority, setSeniority] = useState("any");
 	const [jobs, setJobs] = useState<JobMatch[] | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<FriendlyError | null>(null);
@@ -53,7 +72,9 @@ export default function JobsPage() {
 			setJobs(
 				await api.matchJobs(bearer, cvText, {
 					country: country === "any" ? undefined : country,
+					state: country === "BR" && state !== "any" ? state : undefined,
 					workplace: workplace === "any" ? undefined : (workplace as Workplace),
+					seniority: seniority === "any" ? undefined : (seniority as Seniority),
 				}),
 			);
 		} catch (e) {
@@ -91,7 +112,13 @@ export default function JobsPage() {
 							<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
 								<div className="flex flex-col gap-1.5">
 									<Label>{t("jobs.country")}</Label>
-									<Select value={country} onValueChange={setCountry}>
+									<Select
+										value={country}
+										onValueChange={(v) => {
+											setCountry(v);
+											setState("any");
+										}}
+									>
 										<SelectTrigger className="w-full">
 											<SelectValue />
 										</SelectTrigger>
@@ -100,6 +127,40 @@ export default function JobsPage() {
 											{COUNTRIES.map((c) => (
 												<SelectItem key={c} value={c}>
 													{regionName(c, intl)}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+								{country === "BR" && (
+									<div className="flex flex-col gap-1.5">
+										<Label>{t("jobs.state")}</Label>
+										<Select value={state} onValueChange={setState}>
+											<SelectTrigger className="w-full">
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectItem value="any">{t("jobs.stateAny")}</SelectItem>
+												{BR_STATES.map(([uf, name]) => (
+													<SelectItem key={uf} value={uf}>
+														{name}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</div>
+								)}
+								<div className="flex flex-col gap-1.5">
+									<Label>{t("jobs.seniority")}</Label>
+									<Select value={seniority} onValueChange={setSeniority}>
+										<SelectTrigger className="w-full">
+											<SelectValue />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value="any">{t("jobs.seniorityAny")}</SelectItem>
+											{SENIORITIES.map((s) => (
+												<SelectItem key={s} value={s}>
+													{t(`seniority.${s}`)}
 												</SelectItem>
 											))}
 										</SelectContent>
@@ -205,8 +266,30 @@ function JobCard({ job, onSaved }: { job: JobMatch; onSaved: (jobId: string, app
 							{job.posted_at && <span>{t("jobs.posted", { date: formatDate(job.posted_at, intl) })}</span>}
 						</div>
 					</div>
-					{job.workplace && <Badge variant="secondary">{t(`workplace.${job.workplace}`)}</Badge>}
+					<div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+						{job.seniority && <Badge variant="outline">{t(`seniority.${job.seniority}`)}</Badge>}
+						{job.workplace && <Badge variant="secondary">{t(`workplace.${job.workplace}`)}</Badge>}
+					</div>
 				</div>
+				{job.salary ? (
+					<p className="flex items-center gap-1.5 text-sm font-medium">
+						<BanknoteIcon className="size-4 text-success" />
+						{moneyRange(job.salary.min, job.salary.max, job.salary.currency, intl)} {t(`period.${job.salary.period}`)}
+					</p>
+				) : (
+					job.salary_estimate && (
+						<p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+							<BanknoteIcon className="mt-0.5 size-4 shrink-0" />
+							<span>
+								{t("jobs.salaryEstimate", {
+									range: moneyRange(job.salary_estimate.p25, job.salary_estimate.p75, job.salary_estimate.currency, intl),
+									period: t("period.month"),
+								})}
+								<span className="text-xs"> · {t("jobs.salaryEstimateHint", { n: job.salary_estimate.n })}</span>
+							</span>
+						</p>
+					)
+				)}
 				{job.excerpt && <p className="line-clamp-3 text-sm text-foreground/80">{job.excerpt}</p>}
 				<div className="flex flex-wrap justify-end gap-2">
 					<Button asChild variant="ghost" size="sm">

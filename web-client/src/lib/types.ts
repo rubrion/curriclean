@@ -34,6 +34,8 @@ export interface Application {
 }
 
 export type Workplace = "remote" | "hybrid" | "on-site";
+export type Seniority = "intern" | "junior" | "mid" | "senior" | "lead" | "manager";
+export type PayPeriod = "hour" | "day" | "week" | "month" | "year";
 
 /** A job posting that fits the user's CV (best first). */
 export interface JobMatch {
@@ -49,6 +51,11 @@ export interface JobMatch {
 	url: string;
 	posted_at: string | null;
 	excerpt: string;
+	seniority: Seniority | null;
+	/** Pay the posting states. */
+	salary: { min: number | null; max: number | null; currency: string; period: PayPeriod } | null;
+	/** When it states none: typical monthly pay of similar postings (role, level, country) that do. */
+	salary_estimate: { p25: number; p50: number; p75: number; currency: string; n: number } | null;
 	/** The user's application for it, if already saved. */
 	application_id: string | null;
 }
