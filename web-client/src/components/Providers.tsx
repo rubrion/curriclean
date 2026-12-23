@@ -20,7 +20,8 @@ export function Providers({
 }) {
 	return (
 		<StoreAppProvider value={storeApp}>
-			<SessionProvider>
+			{/* Re-checks the session every 5 minutes (and on focus): renews the API token, notices expiry. */}
+			<SessionProvider refetchInterval={5 * 60}>
 				<I18nProvider locale={locale}>
 					<ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
 						<TooltipProvider delayDuration={200}>

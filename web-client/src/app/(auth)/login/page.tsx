@@ -35,7 +35,10 @@ function LoginInner() {
 	const verified = params.get("verified") === "1";
 	const deleted = params.get("deleted") === "1";
 	const reset = params.get("reset") === "1";
-	const callbackUrl = params.get("callbackUrl") ?? "/dashboard";
+	const expired = params.get("expired") === "1";
+	// Only paths on this site: never send a signed-in user to another origin.
+	const next = params.get("callbackUrl");
+	const callbackUrl = next && /^\/(?![/\\])/.test(next) ? next : "/dashboard";
 
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -62,6 +65,7 @@ function LoginInner() {
 			{verified && <AuthNotice kind="success">{t("login.verified")}</AuthNotice>}
 			{deleted && <AuthNotice kind="success">{t("login.deleted")}</AuthNotice>}
 			{reset && <AuthNotice kind="success">{t("login.reset")}</AuthNotice>}
+			{expired && !verified && !deleted && !reset && <AuthNotice kind="error">{t("login.expired")}</AuthNotice>}
 
 			<form onSubmit={onSubmit}>
 				<FieldGroup>

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AppSidebar } from "@/components/AppSidebar";
 import { AppTopbar } from "@/components/AppTopbar";
+import { SessionGuard } from "@/components/SessionGuard";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
 import { BillingProvider } from "@/lib/billing";
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
 	return (
 		<BillingProvider>
+			<SessionGuard />
 			<SidebarProvider>
 				<Suspense>
 					<AppSidebar />

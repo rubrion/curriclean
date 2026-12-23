@@ -20,6 +20,9 @@ import type {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/** Fired on window when the API refuses the session's token (see SessionGuard). */
+export const UNAUTHORIZED_EVENT = "curriclean:unauthorized";
+
 export class ApiError extends Error {
 	constructor(
 		public status: number,
@@ -60,6 +63,10 @@ async function request<T>(
 			detail = body?.detail ?? body;
 		} catch {
 			detail = await res.text().catch(() => undefined);
+		}
+		// A signed-in call refused: let SessionGuard renew the session or sign out.
+		if (res.status === 401 && bearer && typeof window !== "undefined") {
+			window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
 		}
 		throw new ApiError(res.status, `Request failed: ${res.status}`, detail);
 	}

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { Env, HonoVariables, UserOut, UserRow } from "../types";
-import { jwtMiddleware, signJwt, safeCompare } from "../lib/auth";
+import { jwtMiddleware, signJwt, safeCompare, SESSION_MAX_AGE, SESSION_TOKEN_TTL } from "../lib/auth";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { sendVerifyEmail, sendResetEmail, EmailError, emailLang } from "../lib/email";
 import { forgetUsage } from "../services/budget";
@@ -24,6 +24,11 @@ function userOut(row: UserRow): UserOut {
     image: row.image,
     email_verified: row.email_verified !== null,
   };
+}
+
+/** A web session's API token; auth_time (sign-in, epoch seconds) caps its renewals. */
+function sessionToken(env: Env, userId: string, authTime: number): Promise<string> {
+  return signJwt({ sub: userId, auth_time: authTime }, env.JWT_SECRET, SESSION_TOKEN_TTL);
 }
 
 async function mintToken(db: D1Database, identifier: string): Promise<string> {
@@ -184,7 +189,7 @@ auth.post("/login", async (c) => {
     return c.json({ detail: "EMAIL_NOT_VERIFIED" }, 403);
   }
 
-  const token = await signJwt({ sub: user.id }, c.env.JWT_SECRET);
+  const token = await sessionToken(c.env, user.id, Math.floor(Date.now() / 1000));
   return c.json({ token, user: userOut(user) });
 });
 
@@ -306,10 +311,40 @@ auth.post("/oauth-upsert", async (c) => {
       .first<UserRow>())!;
   }
 
-  const token = await signJwt({ sub: user.id }, c.env.JWT_SECRET);
+  const token = await sessionToken(c.env, user.id, Math.floor(Date.now() / 1000));
   return c.json({ token, user: userOut(user) });
 });
 
+
+// ── POST /auth/session-token — renew a web session's API token ───────────────
+// Server-to-server, like /oauth-upsert: the web server calls it with the user
+// from its encrypted session cookie, so a token copied out of the browser
+// can't renew itself. Refused once the session is 30 days old or the account
+// is gone; the web app then signs the user out.
+
+const SessionTokenSchema = z.object({
+  user_id: z.string().min(1),
+  auth_time: z.number().int().positive(),
+});
+
+auth.post("/session-token", async (c) => {
+  const secret = c.req.header("x-auth-secret");
+  if (!c.env.AUTH_SHARED_SECRET || !secret || !safeCompare(secret, c.env.AUTH_SHARED_SECRET)) {
+    return c.json({ detail: "UNAUTHORIZED" }, 401);
+  }
+  const parsed = SessionTokenSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ detail: "VALIDATION_ERROR" }, 400);
+  const { user_id, auth_time } = parsed.data;
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (auth_time > nowSec + 60 || nowSec - auth_time > SESSION_MAX_AGE) {
+    return c.json({ detail: "SESSION_EXPIRED" }, 401);
+  }
+  const user = await c.env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(user_id).first();
+  if (!user) return c.json({ detail: "SESSION_EXPIRED" }, 401);
+
+  return c.json({ token: await sessionToken(c.env, user_id, auth_time) });
+});
 
 // ── DELETE /auth/account — delete the signed-in account and all its data ──────
 // Required by Google Play for apps that create accounts. Removes the user, their

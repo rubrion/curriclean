@@ -2,7 +2,15 @@ import { Context, MiddlewareHandler, Next } from "hono";
 import { Env, HonoVariables } from "../types";
 
 const ALG = "HS256";
-const EXPIRY_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const EXPIRY_SECONDS = 60 * 60 * 24 * 7; // 7 days (MCP tokens)
+
+/**
+ * Web sessions: the API token the browser holds lives one day and the web
+ * server renews it (POST /auth/session-token) while the session is alive; a
+ * session lasts at most 30 days from sign-in, then the user signs in again.
+ */
+export const SESSION_TOKEN_TTL = 60 * 60 * 24;
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 
 // ── Key derivation ────────────────────────────────────────────────────────────
 
@@ -31,10 +39,14 @@ function b64urlDecode(s: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-export async function signJwt(payload: Record<string, unknown>, secret: string): Promise<string> {
+export async function signJwt(
+  payload: Record<string, unknown>,
+  secret: string,
+  ttlSeconds: number = EXPIRY_SECONDS
+): Promise<string> {
   const header = { alg: ALG, typ: "JWT" };
   const now = Math.floor(Date.now() / 1000);
-  const claims = { iat: now, exp: now + EXPIRY_SECONDS, ...payload };
+  const claims = { iat: now, exp: now + ttlSeconds, ...payload };
 
   const enc = new TextEncoder();
   const headerB64 = btoa(JSON.stringify(header)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");

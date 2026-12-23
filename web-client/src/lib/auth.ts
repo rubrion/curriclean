@@ -122,9 +122,46 @@ if (process.env.AUTH_MICROSOFT_ENTRA_ID_ID && process.env.AUTH_MICROSOFT_ENTRA_I
 	);
 }
 
+// Session policy (OWASP session management, NIST 800-63B AAL1):
+// - idle: the session cookie lasts 7 days and slides with each visit;
+// - absolute: 30 days from sign-in, then the user signs in again;
+// - the API token the browser sees lives one day and is renewed here, on the
+//   server, from the encrypted cookie (never by the browser itself).
+const IDLE_SECONDS = 60 * 60 * 24 * 7;
+const ABSOLUTE_SECONDS = 60 * 60 * 24 * 30;
+const RENEW_WITHIN_SECONDS = 60 * 60 * 12;
+
+/** The `exp`/`iat` claims of the backend token (signature is the API's job). */
+function claimsOf(jwt: string): { exp?: number; iat?: number; auth_time?: number } {
+	try {
+		const part = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+		return JSON.parse(atob(part.padEnd(part.length + ((4 - (part.length % 4)) % 4), "=")));
+	} catch {
+		return {};
+	}
+}
+
+/** A fresh backend token, null when the session is over, undefined when the API can't be reached. */
+async function renewAtBackend(userId: string, authTime: number): Promise<string | null | undefined> {
+	const secret = process.env.AUTH_SHARED_SECRET;
+	if (!secret) return undefined;
+	try {
+		const res = await fetch(`${API_URL}/auth/session-token`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json", "x-auth-secret": secret },
+			body: JSON.stringify({ user_id: userId, auth_time: authTime }),
+		});
+		if (res.status === 401) return null;
+		if (!res.ok) return undefined;
+		return ((await res.json()) as { token: string }).token;
+	} catch {
+		return undefined;
+	}
+}
+
 export const authConfig: NextAuthConfig = {
 	providers,
-	session: { strategy: "jwt" },
+	session: { strategy: "jwt", maxAge: IDLE_SECONDS },
 	pages: { signIn: "/login" },
 	callbacks: {
 		async signIn({ user, account }) {
@@ -143,12 +180,32 @@ export const authConfig: NextAuthConfig = {
 			return true;
 		},
 		async jwt({ token, user }) {
+			const now = Math.floor(Date.now() / 1000);
 			if (user) {
 				token.userId = user.id as string;
 				token.email = user.email as string;
+				token.authTime = now;
 				// Carry the backend-issued JWT forward into the session token
 				const backendJwt = (user as unknown as { backendJwt?: string }).backendJwt;
 				if (backendJwt) token.backendJwt = backendJwt;
+				return token;
+			}
+			const userId = token.userId as string | undefined;
+			const backendJwt = token.backendJwt as string | undefined;
+			if (!userId || !backendJwt) return null;
+
+			const claims = claimsOf(backendJwt);
+			// Sessions from before the 30-day cap count from their token's issue time.
+			const authTime = (token.authTime as number | undefined) ?? claims.auth_time ?? claims.iat ?? now;
+			token.authTime = authTime;
+			// Returning null ends the session: Auth.js clears the cookie.
+			if (now - authTime > ABSOLUTE_SECONDS) return null;
+
+			if ((claims.exp ?? 0) - now < RENEW_WITHIN_SECONDS) {
+				const fresh = await renewAtBackend(userId, authTime);
+				if (fresh === null) return null;
+				// API unreachable: keep the current token and try again next time.
+				if (fresh) token.backendJwt = fresh;
 			}
 			return token;
 		},
