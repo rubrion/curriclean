@@ -93,6 +93,8 @@
 		"FRONTEND_URL": "https://curriclean.com",
 		"EMAIL_FROM": "no-reply@curriclean.com",
 		"FREE_DAILY_CREDITS": "3",
+		// Sites a sign-up's Turnstile token may come from (production only; local dev sets its own in .dev.vars).
+		"TURNSTILE_HOSTNAMES": "curriclean.com,www.curriclean.com",
 		"UNLIMITED_FOR": "samuel@rubrion.ai,reviewer@curriclean.com",
 		"OPENAI_APPS_CHALLENGE": "JQ-c9je0aXfsKdATOFy78bfDa4287XXylBAN1oIuFAA",
 		"STRIPE_PUBLISHABLE_KEY": "pk_live_51USlebQtpVVMufZyqm6azRronHD5H8OjdQI4OKskPHkFohsQjOspdqZSvXFzmXR0RPSH672Yozun563QyZcxj1wY00IJvnBSFR"

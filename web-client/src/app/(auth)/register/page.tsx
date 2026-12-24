@@ -2,9 +2,10 @@
 
 import { MailCheckIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { AuthHeading, AuthNotice } from "@/components/AuthForm";
+import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -20,20 +21,25 @@ export default function RegisterPage() {
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [submitted, setSubmitted] = useState(false);
+	const [botToken, setBotToken] = useState("");
+	const turnstile = useRef<TurnstileHandle>(null);
 
 	async function onSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setError(null);
 		if (password.length < 8) return setError(t("auth.tooShort"));
 		if (password !== confirm) return setError(t("auth.mismatch"));
+		if (!botToken) return setError(t("auth.err.BOT_CHECK_FAILED"));
 		setSubmitting(true);
 		try {
-			await authApi.register(email, password);
+			await authApi.register(email, password, undefined, botToken);
 			setSubmitted(true);
 		} catch (err) {
 			setError(t(authErrorKey(err)));
 		} finally {
 			setSubmitting(false);
+			// Each token works once: a retry needs a new one.
+			turnstile.current?.reset();
 		}
 	}
 
@@ -94,8 +100,9 @@ export default function RegisterPage() {
 							onChange={(e) => setConfirm(e.target.value)}
 						/>
 					</Field>
+					<Turnstile ref={turnstile} action="signup" onToken={setBotToken} />
 					{error && <AuthNotice kind="error">{error}</AuthNotice>}
-					<Button type="submit" size="lg" disabled={submitting} className="w-full">
+					<Button type="submit" size="lg" disabled={submitting || !botToken} className="w-full">
 						{submitting && <Spinner />}
 						{t("register.submit")}
 					</Button>

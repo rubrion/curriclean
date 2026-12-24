@@ -5,6 +5,7 @@ import { jwtMiddleware, signJwt, safeCompare, SESSION_MAX_AGE, SESSION_TOKEN_TTL
 import { hashPassword, verifyPassword } from "../lib/password";
 import { sendVerifyEmail, sendResetEmail, EmailError, emailLang } from "../lib/email";
 import { forgetUsage } from "../services/budget";
+import { verifyTurnstile } from "../lib/turnstile";
 import { domainSignupAllowed, personKey, signupAllowed } from "../services/jobLimits";
 
 const auth = new Hono<{ Bindings: Env; Variables: HonoVariables }>();
@@ -81,6 +82,8 @@ const RegisterSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8).max(200),
   name: z.string().max(255).optional(),
+  /** Cloudflare Turnstile token from the sign-up page's widget. */
+  turnstile_token: z.string().max(2048).optional(),
 });
 
 auth.post("/register", async (c) => {
@@ -91,7 +94,12 @@ auth.post("/register", async (c) => {
   }
 
   const { email, password, name } = parsed.data;
-  if (!(await signupAllowed(c.env, c.req.header("cf-connecting-ip")))) {
+  const ip = c.req.header("cf-connecting-ip");
+  // A bot check first: the rest of sign-up only runs for a token Cloudflare confirms.
+  if (!(await verifyTurnstile(c.env, parsed.data.turnstile_token, "signup", ip))) {
+    return c.json({ detail: "BOT_CHECK_FAILED" }, 403);
+  }
+  if (!(await signupAllowed(c.env, ip))) {
     return c.json({ detail: "RATE_LIMITED" }, 429);
   }
   const existing = await c.env.DB.prepare("SELECT id, email_verified FROM users WHERE email = ?")

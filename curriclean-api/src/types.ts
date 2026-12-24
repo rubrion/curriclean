@@ -87,6 +87,10 @@ export interface Env {
   // Secrets (set via wrangler secret put)
   JWT_SECRET: string;
   AUTH_SHARED_SECRET: string;
+  /** Turnstile widget "CurriClean sign-up" (src/lib/turnstile.ts). */
+  TURNSTILE_SECRET?: string;
+  /** Comma-separated sites a sign-up's Turnstile token may come from. */
+  TURNSTILE_HOSTNAMES?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
 

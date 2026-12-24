@@ -29,6 +29,7 @@ const AUTH_CODES = [
 	"INVALID_CREDENTIALS",
 	"EMAIL_NOT_VERIFIED",
 	"RATE_LIMITED",
+	"BOT_CHECK_FAILED",
 ] as const;
 
 /** Dictionary key for an auth API error, so pages can show it in the user's language. */
@@ -38,8 +39,8 @@ export function authErrorKey(e: unknown): TKey {
 }
 
 export const authApi = {
-	register: (email: string, password: string, name?: string) =>
-		post("/auth/register", { email, password, name }),
+	register: (email: string, password: string, name: string | undefined, turnstileToken: string) =>
+		post("/auth/register", { email, password, name, turnstile_token: turnstileToken }),
 	verify: (token: string) => post("/auth/verify", { token }),
 	forgot: (email: string) => post("/auth/forgot", { email }),
 	reset: (token: string, password: string) =>
