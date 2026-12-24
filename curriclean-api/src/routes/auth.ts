@@ -5,6 +5,7 @@ import { jwtMiddleware, signJwt, safeCompare, SESSION_MAX_AGE, SESSION_TOKEN_TTL
 import { hashPassword, verifyPassword } from "../lib/password";
 import { sendVerifyEmail, sendResetEmail, EmailError, emailLang } from "../lib/email";
 import { forgetUsage } from "../services/budget";
+import { personKey, signupAllowed } from "../services/jobLimits";
 
 const auth = new Hono<{ Bindings: Env; Variables: HonoVariables }>();
 
@@ -90,6 +91,9 @@ auth.post("/register", async (c) => {
   }
 
   const { email, password, name } = parsed.data;
+  if (!(await signupAllowed(c.env, c.req.header("cf-connecting-ip")))) {
+    return c.json({ detail: "RATE_LIMITED" }, 429);
+  }
   const existing = await c.env.DB.prepare("SELECT id, email_verified FROM users WHERE email = ?")
     .bind(email)
     .first<{ id: string; email_verified: string | null }>();
@@ -362,7 +366,7 @@ auth.delete("/account", jwtMiddleware(), async (c) => {
   await db.batch([
     db.prepare("DELETE FROM applications WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM token_usage WHERE user_id = ?").bind(userId),
-    db.prepare("DELETE FROM job_quota WHERE user_id = ?").bind(userId),
+    db.prepare("DELETE FROM job_quota WHERE user_id = ?").bind(await personKey(user.email)),
     db.prepare("DELETE FROM job_seen WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM ledger WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM payments WHERE user_id = ?").bind(userId),

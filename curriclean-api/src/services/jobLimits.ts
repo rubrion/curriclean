@@ -2,15 +2,95 @@ import type { Context } from "hono";
 import type { Env, HonoVariables } from "../types";
 
 /**
- * Limits on "Jobs for you", so an account can't copy the postings wholesale:
- * searches and full-posting reads per day, bursts per minute (Workers Rate
- * Limiting: per account, and per IP across accounts), and a posting can only
- * be read in full or saved if the user got it in their own results in the last
- * day (or already saved it), so ids can't be walked.
+ * Limits on "Jobs for you", so nobody can copy the postings wholesale:
+ * - searches and full-posting reads per day, per person: aliases of one
+ *   mailbox (Gmail dots, +tags) share one quota, and accounts younger than
+ *   NEW_ACCOUNT_DAYS get a smaller one;
+ * - throwaway-email domains get no job search;
+ * - bursts per minute (Workers Rate Limiting: per account, and per IP across
+ *   accounts);
+ * - a ceiling on searches and reads across everyone per day, in case many
+ *   accounts are used together;
+ * - a posting can only be read in full or saved if the user got it in their
+ *   own results in the last day (or already saved it), so ids can't be walked.
+ * Account sign-ups per IP are limited in routes/auth.ts (signupAllowed).
  */
 export const DAILY_SEARCHES = 30;
 export const DAILY_READS = 100;
+const NEW_ACCOUNT_DAYS = 3;
+const NEW_ACCOUNT_SEARCHES = 10;
+const NEW_ACCOUNT_READS = 30;
+/** Across everyone, per day. Far above real use; raise them as usage grows. Hitting one is logged. */
+const ALL_SEARCHES = 20_000;
+const ALL_READS = 20_000;
 const SEEN_HOURS = 24;
+/** Sign-ups per IP per hour (an office or a mobile carrier's shared IP still fits). */
+const SIGNUPS_PER_IP_HOUR = 10;
+
+/** Throwaway-mailbox services. */
+const DISPOSABLE = new Set([
+  "mailinator.com", "guerrillamail.com", "guerrillamail.net", "guerrillamail.org", "sharklasers.com", "grr.la",
+  "10minutemail.com", "10minutemail.net", "temp-mail.org", "tempmail.com", "tempmail.net", "temp-mail.io",
+  "tempmailo.com", "tempail.com", "yopmail.com", "yopmail.net", "yopmail.fr", "getnada.com", "nada.email",
+  "trashmail.com", "trashmail.de", "dispostable.com", "maildrop.cc", "mailnesia.com", "mintemail.com",
+  "throwawaymail.com", "fakeinbox.com", "emailondeck.com", "mohmal.com", "mailcatch.com", "spamgourmet.com",
+  "moakt.com", "burnermail.io", "inboxkitten.com", "1secmail.com", "1secmail.net", "1secmail.org",
+  "emailfake.com", "fakemail.net", "tmail.ws", "tmpmail.org", "tmpmail.net", "mail.tm", "mailpoof.com",
+  "discard.email", "spambox.us", "mytemp.email", "minuteinbox.com", "luxusmail.org", "byom.de",
+]);
+
+const GMAIL = new Set(["gmail.com", "googlemail.com"]);
+
+/** One mailbox, however it is written: lowercase, no +tag, and no dots for Gmail. */
+export function canonicalEmail(email: string): string {
+  const [local, domain = ""] = email.trim().toLowerCase().split("@");
+  let user = local.split("+")[0];
+  let host = domain;
+  if (GMAIL.has(host)) {
+    user = user.replace(/\./g, "");
+    host = "gmail.com";
+  }
+  return `${user}@${host}`;
+}
+
+export const isDisposable = (email: string) => DISPOSABLE.has(email.trim().toLowerCase().split("@")[1] ?? "");
+
+async function sha256(text: string): Promise<string> {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The quota key of a mailbox: a hash of its canonical email, so the email itself isn't stored here. */
+export const personKey = async (email: string) => `p:${await sha256(canonicalEmail(email))}`;
+
+/** Whose quota a request uses: a hash of the canonical email (never the email itself), and the account's age. */
+export interface Person {
+  key: string;
+  isNew: boolean;
+  disposable: boolean;
+}
+
+export async function person(env: Env, userId: string): Promise<Person | null> {
+  const row = await env.DB.prepare("SELECT email, created_at FROM users WHERE id = ?")
+    .bind(userId)
+    .first<{ email: string; created_at: string }>();
+  if (!row) return null;
+  return {
+    key: await personKey(row.email),
+    isNew: Date.now() - Date.parse(row.created_at) < NEW_ACCOUNT_DAYS * 86400_000,
+    disposable: isDisposable(row.email),
+  };
+}
+
+/** Whether this IP may create another account this hour (counted in KV; a rough count is enough). */
+export async function signupAllowed(env: Env, ip: string | undefined): Promise<boolean> {
+  if (!ip) return true;
+  const key = `signup:${ip}:${new Date().toISOString().slice(0, 13)}`;
+  const n = Number((await env.BUDGET_KV.get(key)) ?? 0);
+  if (n >= SIGNUPS_PER_IP_HOUR) return false;
+  await env.BUDGET_KV.put(key, String(n + 1), { expirationTtl: 7200 });
+  return true;
+}
 
 type C = Context<{ Bindings: Env; Variables: HonoVariables }>;
 export type Limited = { status: 429; detail: "JOBS_DAILY_LIMIT" | "RATE_LIMITED" } | null;
@@ -32,33 +112,47 @@ export async function burst(c: C, kind: "search" | "read"): Promise<Limited> {
   return null;
 }
 
-/** Counts one search or read for today; refused (and not counted) past the day's limit. */
-export async function spend(env: Env, userId: string, kind: "searches" | "reads"): Promise<Limited> {
-  const max = kind === "searches" ? DAILY_SEARCHES : DAILY_READS;
+/** Counts one search or read for today; refused (and not counted) past the person's or everyone's limit. */
+export async function spend(env: Env, who: Person, kind: "searches" | "reads"): Promise<Limited> {
+  const max =
+    kind === "searches"
+      ? who.isNew ? NEW_ACCOUNT_SEARCHES : DAILY_SEARCHES
+      : who.isNew ? NEW_ACCOUNT_READS : DAILY_READS;
+  const total = await env.DB.prepare(`SELECT COALESCE(SUM(${kind}), 0) AS n FROM job_quota WHERE day = ?`)
+    .bind(today())
+    .first<{ n: number }>();
+  if ((total?.n ?? 0) >= (kind === "searches" ? ALL_SEARCHES : ALL_READS)) {
+    console.warn(`[jobs] daily ceiling reached for ${kind} across all users`);
+    return { status: 429, detail: "JOBS_DAILY_LIMIT" };
+  }
   const row = await env.DB.prepare(
     `INSERT INTO job_quota (user_id, day, ${kind}) VALUES (?, ?, 1)
      ON CONFLICT (user_id, day) DO UPDATE SET ${kind} = ${kind} + 1 WHERE ${kind} < ?
      RETURNING ${kind} AS n`
   )
-    .bind(userId, today(), max)
+    .bind(who.key, today(), max)
     .first<{ n: number }>();
   return row ? null : { status: 429, detail: "JOBS_DAILY_LIMIT" };
 }
 
 /** Gives back a search that failed on harvest's side. */
-export async function refund(env: Env, userId: string, kind: "searches" | "reads"): Promise<void> {
+export async function refund(env: Env, who: Person, kind: "searches" | "reads"): Promise<void> {
   await env.DB.prepare(`UPDATE job_quota SET ${kind} = MAX(${kind} - 1, 0) WHERE user_id = ? AND day = ?`)
-    .bind(userId, today())
+    .bind(who.key, today())
     .run();
+}
+
+/** Quota rows older than a week (once a day is enough; called from searches). */
+export async function pruneQuota(env: Env): Promise<void> {
+  const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10);
+  await env.DB.prepare("DELETE FROM job_quota WHERE day < ?").bind(weekAgo).run();
 }
 
 /** Remembers the postings a search returned to this user, and forgets old ones. */
 export async function rememberSeen(env: Env, userId: string, jobIds: string[]): Promise<void> {
   const now = new Date().toISOString();
-  const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM job_seen WHERE user_id = ? AND seen_at < ?").bind(userId, since(SEEN_HOURS)),
-    env.DB.prepare("DELETE FROM job_quota WHERE user_id = ? AND day < ?").bind(userId, weekAgo),
     ...(jobIds.length
       ? [
           env.DB.prepare(

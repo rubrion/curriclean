@@ -38,6 +38,8 @@ function explain(status: number, body: Record<string, unknown>): string {
       return "This application has no fit analysis yet; tailoring targets the gaps that analysis finds.";
     case "JOBS_DAILY_LIMIT":
       return "The account reached today's limit for job searches or full postings. It resets at midnight UTC; saved applications stay readable.";
+    case "JOBS_EMAIL_NOT_ALLOWED":
+      return "Job search isn't available for accounts on a temporary email address. Sign up with a permanent email to use it.";
     case "RATE_LIMITED":
       return "Too many job requests in a short time. Wait a minute before trying again.";
     case "JOBS_UNAVAILABLE":

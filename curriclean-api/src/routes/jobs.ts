@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { ApplicationRow, Env, HonoVariables, SENIORITIES } from "../types";
 import { jwtMiddleware } from "../lib/auth";
-import { burst, refund, rememberSeen, spend, wasSeen } from "../services/jobLimits";
+import { burst, person, pruneQuota, refund, rememberSeen, spend, wasSeen } from "../services/jobLimits";
 
 /**
  * "Jobs for you": postings from harvest that fit the user's CV, and saving one
@@ -34,16 +34,20 @@ jobs.post("/match", async (c) => {
   const { cv_text, country, workplace, seniority, limit } = parsed.data;
   const state = country === "BR" ? parsed.data.state : undefined;
   const userId = c.get("userId");
+  const who = await person(c.env, userId);
+  if (!who) return c.json({ detail: "UNAUTHORIZED" }, 401);
+  if (who.disposable) return c.json({ detail: "JOBS_EMAIL_NOT_ALLOWED" }, 403);
 
-  const limited = (await burst(c, "search")) ?? (await spend(c.env, userId, "searches"));
+  const limited = (await burst(c, "search")) ?? (await spend(c.env, who, "searches"));
   if (limited) return c.json({ detail: limited.detail }, limited.status);
+  c.executionCtx.waitUntil(pruneQuota(c.env));
 
   let matches;
   try {
     matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, seniority, state, limit });
   } catch (err) {
     console.error("[jobs] match failed", err instanceof Error ? err.message : err);
-    await refund(c.env, userId, "searches");
+    await refund(c.env, who, "searches");
     return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
   }
   // Only postings returned here can then be read in full or saved.
@@ -85,7 +89,9 @@ jobs.post("/save", async (c) => {
 
   // Saving copies the full posting: only for postings this user got in their own results.
   if (!(await wasSeen(c.env, userId, job_id))) return c.json({ detail: "NOT_FOUND" }, 404);
-  const limited = (await burst(c, "read")) ?? (await spend(c.env, userId, "reads"));
+  const who = await person(c.env, userId);
+  if (!who) return c.json({ detail: "UNAUTHORIZED" }, 401);
+  const limited = (await burst(c, "read")) ?? (await spend(c.env, who, "reads"));
   if (limited) return c.json({ detail: limited.detail }, limited.status);
 
   let found;
@@ -141,7 +147,9 @@ jobs.get("/posting", async (c) => {
     .first<{ id: string }>();
   if (!saved) {
     if (!(await wasSeen(c.env, userId, jobId))) return c.json({ detail: "NOT_FOUND" }, 404);
-    const limited = (await burst(c, "read")) ?? (await spend(c.env, userId, "reads"));
+    const who = await person(c.env, userId);
+    if (!who) return c.json({ detail: "UNAUTHORIZED" }, 401);
+    const limited = (await burst(c, "read")) ?? (await spend(c.env, who, "reads"));
     if (limited) return c.json({ detail: limited.detail }, limited.status);
   }
 

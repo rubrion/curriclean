@@ -28,6 +28,7 @@ const AUTH_CODES = [
 	"USER_NOT_FOUND",
 	"INVALID_CREDENTIALS",
 	"EMAIL_NOT_VERIFIED",
+	"RATE_LIMITED",
 ] as const;
 
 /** Dictionary key for an auth API error, so pages can show it in the user's language. */
