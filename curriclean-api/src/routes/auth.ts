@@ -5,7 +5,7 @@ import { jwtMiddleware, signJwt, safeCompare, SESSION_MAX_AGE, SESSION_TOKEN_TTL
 import { hashPassword, verifyPassword } from "../lib/password";
 import { sendVerifyEmail, sendResetEmail, EmailError, emailLang } from "../lib/email";
 import { forgetUsage } from "../services/budget";
-import { personKey, signupAllowed } from "../services/jobLimits";
+import { domainSignupAllowed, personKey, signupAllowed } from "../services/jobLimits";
 
 const auth = new Hono<{ Bindings: Env; Variables: HonoVariables }>();
 
@@ -110,6 +110,7 @@ auth.post("/register", async (c) => {
     // Re-send verification for unverified account
     userId = existing.id;
   } else {
+    if (!(await domainSignupAllowed(c.env, email))) return c.json({ detail: "RATE_LIMITED" }, 429);
     userId = crypto.randomUUID();
     const hash = await hashPassword(password);
     await c.env.DB.prepare(
@@ -304,6 +305,7 @@ auth.post("/oauth-upsert", async (c) => {
       .bind(user.id)
       .first<UserRow>())!;
   } else {
+    if (!(await domainSignupAllowed(c.env, email))) return c.json({ detail: "RATE_LIMITED" }, 429);
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       "INSERT INTO users (id, email, name, image, email_verified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"

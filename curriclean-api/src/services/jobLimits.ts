@@ -26,6 +26,19 @@ const ALL_READS = 20_000;
 const SEEN_HOURS = 24;
 /** Sign-ups per IP per hour (an office or a mobile carrier's shared IP still fits). */
 const SIGNUPS_PER_IP_HOUR = 10;
+/**
+ * New accounts per email domain per UTC day, outside the big mailbox
+ * providers: a domain with catch-all email gives one person unlimited
+ * addresses, so it can't add more than this many accounts a day.
+ */
+const SIGNUPS_PER_DOMAIN_DAY = 5;
+const MAILBOX_PROVIDERS = new Set([
+  "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "outlook.com.br",
+  "hotmail.com.br", "live.com.pt", "hotmail.pt", "yahoo.com", "yahoo.com.br", "ymail.com", "icloud.com",
+  "me.com", "mac.com", "aol.com", "proton.me", "protonmail.com", "pm.me", "gmx.com", "gmx.de", "gmx.net",
+  "web.de", "mail.com", "zoho.com", "yandex.com", "uol.com.br", "bol.com.br", "terra.com.br", "ig.com.br",
+  "globo.com", "globomail.com", "r7.com", "sapo.pt", "outlook.pt", "fastmail.com", "tutanota.com", "tuta.io",
+]);
 
 /** Throwaway-mailbox services. */
 const DISPOSABLE = new Set([
@@ -80,6 +93,21 @@ export async function person(env: Env, userId: string): Promise<Person | null> {
     isNew: Date.now() - Date.parse(row.created_at) < NEW_ACCOUNT_DAYS * 86400_000,
     disposable: isDisposable(row.email),
   };
+}
+
+/**
+ * Whether one more account may be created with this email's domain today.
+ * The big mailbox providers aren't capped (each address there is its own
+ * mailbox); throwaway domains are refused outright.
+ */
+export async function domainSignupAllowed(env: Env, email: string): Promise<boolean> {
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  if (MAILBOX_PROVIDERS.has(domain)) return true;
+  if (DISPOSABLE.has(domain)) return false;
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE lower(email) LIKE ? AND created_at >= ?")
+    .bind(`%@${domain}`, new Date().toISOString().slice(0, 10))
+    .first<{ n: number }>();
+  return (row?.n ?? 0) < SIGNUPS_PER_DOMAIN_DAY;
 }
 
 /** Whether this IP may create another account this hour (counted in KV; a rough count is enough). */
