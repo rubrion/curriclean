@@ -228,7 +228,7 @@ function buildServer(call: Call): McpServer {
   );
 
   const jobIdInput = {
-    job_id: z.string().regex(/^[a-z0-9-]{1,32}:[A-Za-z0-9._-]{1,128}$/).describe("Posting id from find_jobs, e.g. 'gupy:11865111'."),
+    job_id: z.string().regex(/^[a-z0-9-]{1,32}:[A-Za-z0-9._-]{1,128}$/).describe("Posting id (job_id) from find_jobs."),
   };
 
   server.registerTool(

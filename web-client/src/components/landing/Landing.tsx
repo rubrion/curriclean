@@ -17,7 +17,6 @@ import Link from "next/link";
 import { GUIDE, MCP_URL } from "@/components/ai-guide/copy";
 import { CopyButton } from "@/components/ai-guide/CopyButton";
 import { FlowDiagram } from "@/components/ai-guide/FlowDiagram";
-import { getCatalog, JobSources } from "@/components/landing/JobSources";
 import { LandingLangLink } from "@/components/landing/LandingLangLink";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -26,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Locale } from "@/i18n/config";
 import { dictionaries, translate, type TKey } from "@/i18n/dictionaries";
+import { getCatalog } from "@/lib/catalog";
 import { GITHUB_URL, LANDING_PATH, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const FEATURES: { icon: typeof GaugeIcon; title: TKey; desc: TKey }[] = [
@@ -360,21 +360,16 @@ export function Landing({ locale, signedIn }: { locale: Locale; signedIn: boolea
 	);
 }
 
-/** Where the jobs come from: live counts and companies from the API's catalog. */
+/** How many open postings there are, from the API's catalog. */
 async function JobsSection({ locale }: { locale: Locale }) {
 	const catalog = await getCatalog();
 	const t = (key: TKey, vars?: Record<string, string | number>) => translate(dictionaries[locale], key, vars);
 	// A floor, so the claim stays true until the next refresh: "Over 91,000".
 	const count = new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en").format(Math.floor(catalog.open / 1000) * 1000);
 	return (
-		<>
-			<div className="mx-auto max-w-6xl px-4 sm:px-6">
-				<SectionHeading title={t("landing.jobs.title")} subtitle={t("landing.jobs.subtitle", { count })} />
-			</div>
-			<div className="mx-auto mt-10 max-w-7xl">
-				<JobSources locale={locale} catalog={catalog} />
-			</div>
-		</>
+		<div className="mx-auto max-w-6xl px-4 sm:px-6">
+			<SectionHeading title={t("landing.jobs.title")} subtitle={t("landing.jobs.subtitle", { count })} />
+		</div>
 	);
 }
 
