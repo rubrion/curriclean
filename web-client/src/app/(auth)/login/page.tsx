@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { getProviders, signIn } from "next-auth/react";
 import { Suspense, useState } from "react";
 
 import { AuthHeading, AuthNotice } from "@/components/AuthForm";
@@ -45,10 +45,24 @@ function LoginInner() {
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 
+	// When the site is stopped, signIn() would leave this page for one that doesn't open.
+	async function isPaused() {
+		if (await getProviders().catch(() => null)) return false;
+		setSubmitting(false);
+		setError(t("login.paused"));
+		return true;
+	}
+
+	async function signInWith(provider: string) {
+		setError(null);
+		if (!(await isPaused())) await signIn(provider, { callbackUrl });
+	}
+
 	async function onSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setError(null);
 		setSubmitting(true);
+		if (await isPaused()) return;
 		const res = await signIn("credentials", { email, password, redirect: false });
 		if (!res || res.error) {
 			setSubmitting(false);
@@ -108,17 +122,17 @@ function LoginInner() {
 							<FieldSeparator>{t("login.or")}</FieldSeparator>
 							<div className={[google, OAUTH_GITHUB_ENABLED, OAUTH_MICROSOFT_ENABLED].filter(Boolean).length > 1 ? "grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]" : "grid gap-2"}>
 								{google && (
-									<Button type="button" variant="outline" size="lg" onClick={() => signIn("google", { callbackUrl })}>
+									<Button type="button" variant="outline" size="lg" onClick={() => signInWith("google")}>
 										Google
 									</Button>
 								)}
 								{OAUTH_GITHUB_ENABLED && (
-									<Button type="button" variant="outline" size="lg" onClick={() => signIn("github", { callbackUrl })}>
+									<Button type="button" variant="outline" size="lg" onClick={() => signInWith("github")}>
 										GitHub
 									</Button>
 								)}
 								{OAUTH_MICROSOFT_ENABLED && (
-									<Button type="button" variant="outline" size="lg" onClick={() => signIn("microsoft-entra-id", { callbackUrl })}>
+									<Button type="button" variant="outline" size="lg" onClick={() => signInWith("microsoft-entra-id")}>
 										Microsoft
 									</Button>
 								)}
