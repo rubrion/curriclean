@@ -362,6 +362,8 @@ auth.delete("/account", jwtMiddleware(), async (c) => {
   await db.batch([
     db.prepare("DELETE FROM applications WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM token_usage WHERE user_id = ?").bind(userId),
+    db.prepare("DELETE FROM job_quota WHERE user_id = ?").bind(userId),
+    db.prepare("DELETE FROM job_seen WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM ledger WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM payments WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM wallets WHERE user_id = ?").bind(userId),

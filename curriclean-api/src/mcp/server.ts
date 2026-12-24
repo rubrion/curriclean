@@ -36,6 +36,10 @@ function explain(status: number, body: Record<string, unknown>): string {
       return "The account reached today's AI usage limit. It resets at midnight UTC.";
     case "ANALYSIS_REQUIRED":
       return "This application has no fit analysis yet; tailoring targets the gaps that analysis finds.";
+    case "JOBS_DAILY_LIMIT":
+      return "The account reached today's limit for job searches or full postings. It resets at midnight UTC; saved applications stay readable.";
+    case "RATE_LIMITED":
+      return "Too many job requests in a short time. Wait a minute before trying again.";
     case "JOBS_UNAVAILABLE":
       return "CurriClean's job listings didn't answer this time. Trying again usually works.";
     case "LLM_ERROR":

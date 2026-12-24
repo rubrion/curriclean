@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { ApplicationRow, Env, HonoVariables, SENIORITIES } from "../types";
 import { jwtMiddleware } from "../lib/auth";
+import { burst, refund, rememberSeen, spend, wasSeen } from "../services/jobLimits";
 
 /**
  * "Jobs for you": postings from harvest that fit the user's CV, and saving one
@@ -32,14 +33,21 @@ jobs.post("/match", async (c) => {
   }
   const { cv_text, country, workplace, seniority, limit } = parsed.data;
   const state = country === "BR" ? parsed.data.state : undefined;
+  const userId = c.get("userId");
+
+  const limited = (await burst(c, "search")) ?? (await spend(c.env, userId, "searches"));
+  if (limited) return c.json({ detail: limited.detail }, limited.status);
 
   let matches;
   try {
     matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, seniority, state, limit });
   } catch (err) {
     console.error("[jobs] match failed", err instanceof Error ? err.message : err);
+    await refund(c.env, userId, "searches");
     return c.json({ detail: "JOBS_UNAVAILABLE" }, 503);
   }
+  // Only postings returned here can then be read in full or saved.
+  await rememberSeen(c.env, userId, matches.map((m) => m.id));
 
   // Which of them the user already saved, to link to the application instead.
   const saved = new Map<string, string>();
@@ -74,6 +82,11 @@ jobs.post("/save", async (c) => {
     .bind(userId, job_id)
     .first<{ id: string }>();
   if (existing) return c.json({ application_id: existing.id });
+
+  // Saving copies the full posting: only for postings this user got in their own results.
+  if (!(await wasSeen(c.env, userId, job_id))) return c.json({ detail: "NOT_FOUND" }, 404);
+  const limited = (await burst(c, "read")) ?? (await spend(c.env, userId, "reads"));
+  if (limited) return c.json({ detail: limited.detail }, limited.status);
 
   let found;
   try {
@@ -120,6 +133,17 @@ const DESCRIPTION_CHARS = 15_000;
 jobs.get("/posting", async (c) => {
   const jobId = c.req.query("id") ?? "";
   if (!JOB_ID.test(jobId)) return c.json({ detail: "VALIDATION_ERROR" }, 422);
+  const userId = c.get("userId");
+
+  // A saved posting can always be read; any other only if this user got it in their own results.
+  const saved = await c.env.DB.prepare("SELECT id FROM applications WHERE user_id = ? AND job_id = ?")
+    .bind(userId, jobId)
+    .first<{ id: string }>();
+  if (!saved) {
+    if (!(await wasSeen(c.env, userId, jobId))) return c.json({ detail: "NOT_FOUND" }, 404);
+    const limited = (await burst(c, "read")) ?? (await spend(c.env, userId, "reads"));
+    if (limited) return c.json({ detail: limited.detail }, limited.status);
+  }
 
   let found;
   try {
@@ -130,9 +154,6 @@ jobs.get("/posting", async (c) => {
   }
   if (!found) return c.json({ detail: "NOT_FOUND" }, 404);
   const { job } = found;
-  const saved = await c.env.DB.prepare("SELECT id FROM applications WHERE user_id = ? AND job_id = ?")
-    .bind(c.get("userId"), jobId)
-    .first<{ id: string }>();
   const open = found.tier === "hot" && !job.removed_at;
 
   return c.json({

@@ -55,6 +55,12 @@
 	 * No provisioning needed; just declare the binding.
 	 */
 	"ai": { "binding": "AI" },
+	// "Jobs for you" bursts (src/services/jobLimits.ts). namespace_id: any number unique in the account.
+	"ratelimits": [
+		{ "name": "JOBS_SEARCH_RL", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
+		{ "name": "JOBS_READ_RL", "namespace_id": "4102", "simple": { "limit": 30, "period": 60 } },
+		{ "name": "JOBS_IP_RL", "namespace_id": "4103", "simple": { "limit": 60, "period": 60 } }
+	],
 
 	/**
 	 * Job postings for "Jobs for you": the harvest Worker (rubrion/harvest),

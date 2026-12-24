@@ -75,6 +75,10 @@ export interface Env {
   AI: Ai;
   EMAIL: SendEmail;
   OAUTH_KV: KVNamespace;
+  /** Workers Rate Limiting on "Jobs for you" (src/services/jobLimits.ts). */
+  JOBS_SEARCH_RL: RateLimit;
+  JOBS_READ_RL: RateLimit;
+  JOBS_IP_RL: RateLimit;
   /** Job postings: the harvest Worker's HarvestApi entrypoint (rubrion/harvest). */
   HARVEST: Fetcher & HarvestApi;
   /** Injected by workers-oauth-provider (src/index.ts). */
