@@ -245,8 +245,8 @@ function buildServer(call: Call): McpServer {
         "Open job postings that fit the user's own CV, best first, from company career pages and job boards " +
         "(mostly Brazil, plus the US, Europe and Portugal). Returns each posting's id, title, company, location, " +
         "work model, seniority, pay (as posted, or else a typical range from similar postings, marked as an estimate), " +
-        "link, a short excerpt and, if the user already saved it, its application id. Use get_job for a " +
-        "posting's full description. For the user's own job search only.",
+        "link, a short excerpt and, if the user already saved it, its application id. Filters: country, Brazilian " +
+        "state, work model and seniority. For the user's own job search only.",
       inputSchema: {
         cv_text: z.string().min(50).describe("The signed-in user's own CV as plain text, which they shared in the chat. Used for this search only; CurriClean never stores it."),
         country: z.string().regex(/^[A-Z]{2}$/).optional().describe("Only postings in this country, as an ISO code: BR, PT, US, GB, DE…"),

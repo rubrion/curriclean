@@ -24,14 +24,14 @@ Synced from the server. All 12 tools have a `title` and the three hints
   CurriClean is a job application tracker that checks how well your CV fits each job. Paste a job posting into Claude and it saves it to your CurriClean board; share your CV and CurriClean scores the fit from 0 to 100, with your strengths, your gaps and likely interview questions, then suggests a new headline, summary and rewritten CV bullets aimed at those gaps.
 
   With the connector, Claude can:
-  - find open jobs that fit your CV, read any posting in full and save it to your board
+  - find open jobs that fit your CV (filtered by country, Brazilian state, work model and seniority, with the pay each posting states or a typical range from similar postings), read a posting in full and save it to your board
   - list and read your applications, their status and their analyses
   - save new jobs, update their status (saved, applied, interviewing, offer, rejected, withdrawn) and delete them
-  - run a fit analysis of your CV against a job (1 credit)
-  - tailor your CV to a job (2 credits)
+  - run a fit analysis of your CV against a job
+  - tailor your CV to a job
   - show your search stats and your credit balance
 
-  Your CV text is used only for the run you ask for and is never stored. Every account gets a free daily credit; more credits are bought on curriclean.com, never through Claude.
+  Your CV text is used only for the run you ask for and is never stored. Analyses use your CurriClean credits; nothing is bought through Claude.
 
   You sign in on curriclean.com (email, Google, GitHub or Microsoft) and click Allow; your password never passes through Claude. Claude can't buy credits, see payments or change your account. Disconnect at any time under Credits & billing → Connected AI apps.
   ```

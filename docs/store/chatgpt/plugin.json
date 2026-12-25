@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "CurriClean",
         "shortDescription": "Job tracker and CV fit scores",
-        "longDescription": "CurriClean is a job application tracker that checks how well your CV fits each job. Save a job with its description, and CurriClean gives a fit score from 0 to 100, your strengths, your gaps and likely interview questions, then suggests rewritten CV bullets aimed at those gaps.\n\nWhat ChatGPT can do once you connect:\n• List your applications and their status (saved, applied, interviewing, offer, rejected, withdrawn)\n• Save a new job from a posting you paste, and update or delete applications\n• Run a fit analysis of your CV against a job\n• Tailor your CV to a job: new headline, summary, rewritten bullets and missing keywords\n• Show your search stats\n\nYour CV text is used only for the run you ask for and is never stored.\n\nYou sign in on curriclean.com (email, Google, GitHub or Microsoft) and click Allow; your password never passes through ChatGPT. Disconnect any time under Connected AI apps on curriclean.com.",
+        "longDescription": "CurriClean is a job application tracker that checks how well your CV fits each job. Save a job with its description, and CurriClean gives a fit score from 0 to 100, your strengths, your gaps and likely interview questions, then suggests rewritten CV bullets aimed at those gaps.\n\nWhat ChatGPT can do once you connect:\n• Find open jobs that fit your CV, mostly in Brazil plus the US, Europe and Portugal, filtered by country, Brazilian state, work model and seniority, with the pay each posting states or a typical range from similar postings\n• Read a posting in full and save it to your board\n• List your applications and their status (saved, applied, interviewing, offer, rejected, withdrawn)\n• Save a new job from a posting you paste, and update or delete applications\n• Run a fit analysis of your CV against a job\n• Tailor your CV to a job: new headline, summary, rewritten bullets and missing keywords\n• Show your search stats\n\nYour CV text is used only for the run you ask for and is never stored.\n\nYou sign in on curriclean.com (email, Google, GitHub or Microsoft) and click Allow; your password never passes through ChatGPT. Disconnect any time under Connected AI apps on curriclean.com.",
         "developerName": "Rubrion",
         "category": "Productivity",
         "capabilities": [],
@@ -45,10 +45,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "See the job search pipeline",
-              "prompt": "Show my job applications in CurriClean. Which one am I interviewing for?",
-              "tools_triggered": "list_applications",
-              "expected_behavior": "Lists the four applications (Northwind Freight applied, Brightpath Health interviewing, Tidepool Games saved, Quanta Analytics rejected) and names Brightpath Health as the interview."
+              "description": "Find open jobs that fit the user's CV with filters, then save one to the board.",
+              "prompt": "Find remote senior backend jobs in Brazil that fit my CV and save the best one to CurriClean. My CV: Alex Morgan, Backend Engineer, 6 years of Python, FastAPI and PostgreSQL, AWS, led a team of 3.",
+              "tools_triggered": "find_jobs, save_job",
+              "expected_behavior": "Calls find_jobs with the CV text, country BR, workplace remote and seniority senior, and lists the postings (title, company, location, pay as posted or a typical range marked as an estimate). Then calls save_job with the job_id of the best fit and confirms it was saved as an application."
             },
             {
               "description": "Read a saved fit analysis",

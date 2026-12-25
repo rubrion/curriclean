@@ -24,7 +24,7 @@ Sign-in steps (ChatGPT review information):
 
 ## ChatGPT release notes (Review information → Supporting content)
 
-> Initial release. ChatGPT can list, read, save, update and delete the user's job applications in CurriClean, run a fit analysis of the user's CV against a job (score, strengths, gaps, interview questions), suggest CV rewrites aimed at the gaps, and show search stats and the credit balance. The CV text is used only for that run and never stored. It cannot buy credits, see payments or change the user's account.
+> Initial release. ChatGPT can find open job postings that fit the user's CV (filtered by country, Brazilian state, work model and seniority, with the pay a posting states or a typical range from similar postings, marked as an estimate), read a posting in full and save it; list, read, save, update and delete the user's job applications in CurriClean; run a fit analysis of the user's CV against a job (score, strengths, gaps, interview questions), suggest CV rewrites aimed at the gaps, and show search stats and the credit balance. The CV text is used only for that run and never stored. It cannot buy credits, see payments or change the user's account.
 
 ## Additional Submission Context (ChatGPT, optional)
 
@@ -42,5 +42,9 @@ Sign-in steps (ChatGPT review information):
 1. Demo video (onboarding-video skill, English, reviewer account) → unlisted YouTube → `demo_recording_url` → `scripts/store-zip.sh`.
 2. ChatGPT: upload ZIP → MCPs → Connect → domain token into `OPENAI_APPS_CHALLENGE` (`curriclean-api/wrangler.jsonc`), deploy, Verify Domain → connect with the reviewer → findings → review info → submit.
 3. Claude: submit `claude.md` once a paid plan is on the submitting account.
+
+## Keeping the listings current
+
+After any change to `curriclean-api/src/mcp/` or this folder, run `node scripts/chatgpt-check.mjs` and `node scripts/claude-check.mjs` (skills `chatgpt-plugin-listing` and `claude-connector-listing` in rubrion/.github). They say whether a new ChatGPT ZIP or a Claude portal edit is needed; after uploading or submitting, run them with `--released` and commit the `*-released.json` they write.
 
 Icons: `python3 scripts/store-icons.py` (from `web-client/public/logo.png` and `brand/curriclean-icon-512.png`).
