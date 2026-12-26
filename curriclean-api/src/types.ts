@@ -104,6 +104,8 @@ export interface Env {
   STRIPE_PUBLISHABLE_KEY?: string;
   /** Domain-check token from the OpenAI plugin dashboard. */
   OPENAI_APPS_CHALLENGE?: string;
+  /** Domain-check tokens from Google's Connected Console (comma-separated). */
+  GOOGLE_CONNECTED_APPS_TOKENS?: string;
 }
 
 // ── Harvest (service binding) ─────────────────────────────────────────────────

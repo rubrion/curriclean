@@ -45,6 +45,7 @@ Sign-in steps (ChatGPT review information):
 
 - ChatGPT: published 2026-12-25.
 - Claude connectors directory: submitted 2026-12-26, in review.
+- Gemini (Google Connected Apps, preview): interest form sent 2026-12-26; kit in [`gemini.md`](gemini.md); `node scripts/gemini-check.mjs`.
 
 ## Keeping the listings current
 
