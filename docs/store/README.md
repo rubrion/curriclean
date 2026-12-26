@@ -35,6 +35,8 @@ Sign-in steps (ChatGPT review information):
 > - destructiveHint is true on update_application and delete_application, and on analyze_fit and tailor_cv because they replace the analysis or the tailored CV stored on the application.
 > - analyze_fit and tailor_cv spend credits the user already holds (a free daily credit or credits bought on curriclean.com). No payment happens through ChatGPT.
 >
+> Job search has abuse limits: 30 searches and 100 full postings per account per day, and get_job / save_job only open postings the account got from find_jobs in the last 24 hours. The test cases stay well inside them.
+>
 > Support: hello@rubrion.ai
 
 ## Steps left
