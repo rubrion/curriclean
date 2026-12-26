@@ -3,6 +3,8 @@ import { Env } from "../types";
 
 /** The one model CurriClean runs, through the Workers AI binding. */
 export const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+/** Who writes the analyses, for the MCP tool descriptions and store listings (directories ask that it be named). Keep in step with MODEL. */
+export const MODEL_DISCLOSURE = "Written by Google's Gemma 4 AI model, run on Cloudflare Workers AI.";
 
 // ── Output schemas (validated with zod) ──────────────────────────────────────
 

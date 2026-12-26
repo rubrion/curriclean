@@ -12,6 +12,7 @@ import { z } from "zod";
 import app from "../app";
 import { signJwt } from "../lib/auth";
 import { Env, SENIORITIES } from "../types";
+import { MODEL_DISCLOSURE } from "../services/llm";
 
 /** What the OAuth grant carries (mcp/authorize.ts). */
 export interface McpProps {
@@ -337,7 +338,7 @@ function buildServer(call: Call): McpServer {
         "their saved applications and returns a fit score (0-100), a summary, the user's strengths, the gaps to work on " +
         "and likely interview questions. Saves the result on that application, replacing the previous one; the same CV " +
         "for the same job returns the saved result unless force is set. For the user's own job search only, not for " +
-        "evaluating or ranking other candidates.",
+        "evaluating or ranking other candidates. " + MODEL_DISCLOSURE,
       inputSchema: cvInput,
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
@@ -355,7 +356,7 @@ function buildServer(call: Call): McpServer {
         "Suggests a headline, a summary and rewritten CV bullets (original, improved, reason) aimed at the gaps of the " +
         "application's fit analysis, plus keywords from the job, and saves them on the application, replacing the " +
         "previous ones. Needs a fit analysis on the application. The same CV returns the saved result unless force is " +
-        "set. Works on the user's own CV only.",
+        "set. Works on the user's own CV only. " + MODEL_DISCLOSURE,
       inputSchema: cvInput,
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },

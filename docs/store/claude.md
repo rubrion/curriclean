@@ -1,6 +1,6 @@
 # Claude connectors directory: listing for CurriClean
 
-Submitted 2026-12-26 at https://claude.ai/directory/manage → Submit new → MCP connector (paid Claude plan). In review.
+Submitted 2026-12-26 at https://claude.ai/directory/manage → Submit new → MCP connector (paid Claude plan). Changes requested 2026-12-26 (automatic): name the AI model that writes the analyses; resubmitted with it in the Description and in analyze_fit/tailor_cv.
 One block per field, in the portal's order; copy each into its field. English.
 
 ## 1. Source
@@ -43,7 +43,7 @@ With the connector, Claude can:
 - tailor your CV to a job
 - show your search stats and your credit balance
 
-Your CV text is used only for the run you ask for and is never stored. Analyses use your CurriClean credits; nothing is bought through Claude.
+Fit analyses and CV rewrites are written by Google's Gemma 4 AI model, run on Cloudflare Workers AI (CurriClean's AI provider), not by Claude; job matching also runs on Cloudflare Workers AI. Your CV text is used only for the run you ask for and is never stored. Analyses use your CurriClean credits; nothing is bought through Claude.
 
 You sign in on curriclean.com (email, Google, GitHub or Microsoft) and click Allow; your password never passes through Claude. Claude can't buy credits, see payments or change your account. Disconnect at any time under Credits & billing → Connected AI apps.
 ```
