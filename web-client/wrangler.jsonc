@@ -33,6 +33,10 @@
 
 	"upload_source_maps": true,
 
+	// next-themes inlines a function's source into the page; with names kept, esbuild
+	// adds a __name() helper to it that the browser does not have.
+	"keep_names": false,
+
 	/**
 	 * Top-level (default) environment is used by `npm run deploy` with no --env flag.
 	 * Treated as production by OpenNext.
