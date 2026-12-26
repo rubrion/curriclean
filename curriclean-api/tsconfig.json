@@ -15,4 +15,6 @@
         "node"
     ]
   },
+  // test/ runs on Node (npm test), not in the Worker.
+  "exclude": ["test", "node_modules"]
 }

@@ -6,7 +6,7 @@ install:
 	cd web-client && npm install
 
 api-validate:
-	cd curriclean-api && bun run typecheck
+	cd curriclean-api && bun run typecheck && npm test
 
 web-validate:
 	cd web-client && npm run lint && npm run typecheck && npx next build
