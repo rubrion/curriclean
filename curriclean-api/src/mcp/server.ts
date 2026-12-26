@@ -315,7 +315,7 @@ function buildServer(call: Call): McpServer {
       title: "Save a job to my applications",
       description:
         "Saves a posting from find_jobs to the user's tracker as a 'saved' application with its full description and " +
-        "link, or returns the existing application if it was saved before. analyze_fit and tailor_cv then work on it.",
+        "link, or returns the existing application if it was saved before.",
       inputSchema: jobIdInput,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
