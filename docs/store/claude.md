@@ -49,7 +49,10 @@ You sign in on curriclean.com (email, Google, GitHub or Microsoft) and click All
 ```
 
 - **Categories**: Productivity (plus a career/jobs category if the list has one).
-- **Icon**: leave it: the directory shows the favicon of api.curriclean.com.
+**Icon** (custom icon URL, then Check icon; full-bleed tile from `scripts/store-icons.py`)
+```
+https://curriclean.com/brand/curriclean-tile-512.png
+```
 
 **Author name**
 ```
