@@ -21,17 +21,22 @@ const NEW_ACCOUNT_DAYS = 3;
 const NEW_ACCOUNT_SEARCHES = 10;
 const NEW_ACCOUNT_READS = 30;
 /** Across everyone, per day. Far above real use; raise them as usage grows. Hitting one is logged. */
-const ALL_SEARCHES = 20_000;
-const ALL_READS = 20_000;
+const ALL_SEARCHES = 100_000;
+const ALL_READS = 100_000;
 const SEEN_HOURS = 24;
-/** Sign-ups per IP per hour (an office or a mobile carrier's shared IP still fits). */
-const SIGNUPS_PER_IP_HOUR = 10;
+/**
+ * Sign-ups per IP per hour. Mobile carriers put hundreds of customers behind
+ * one IP, and an ad brings many of them in the same hour; bots are stopped
+ * before this, by Turnstile.
+ */
+export const SIGNUPS_PER_IP_HOUR = 100;
 /**
  * New accounts per email domain per UTC day, outside the big mailbox
  * providers: a domain with catch-all email gives one person unlimited
- * addresses, so it can't add more than this many accounts a day.
+ * addresses, so it can't add more than this many accounts a day. Room for a
+ * university class or a company team that signs up together.
  */
-const SIGNUPS_PER_DOMAIN_DAY = 5;
+export const SIGNUPS_PER_DOMAIN_DAY = 30;
 const MAILBOX_PROVIDERS = new Set([
   "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "outlook.com.br",
   "hotmail.com.br", "live.com.pt", "hotmail.pt", "yahoo.com", "yahoo.com.br", "ymail.com", "icloud.com",

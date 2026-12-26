@@ -8,11 +8,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   DAILY_SEARCHES,
+  SIGNUPS_PER_DOMAIN_DAY,
+  SIGNUPS_PER_IP_HOUR,
   domainSignupAllowed,
   person,
   pruneQuota,
   refund,
   rememberSeen,
+  signupAllowed,
   spend,
   wasSeen,
 } from "../src/services/jobLimits.ts";
@@ -109,7 +112,19 @@ test("the same mailbox counts as one person across accounts", async () => {
 test("domainSignupAllowed caps new accounts per company domain", async () => {
   const { db, env } = fresh();
   const now = new Date().toISOString();
-  for (let i = 0; i < 5; i++) addUser(db, `d${i}`, `p${i}@acme-example.com`, now);
+  for (let i = 0; i < SIGNUPS_PER_DOMAIN_DAY - 1; i++) addUser(db, `d${i}`, `p${i}@acme-example.com`, now);
+  assert.equal(await domainSignupAllowed(env, "last@acme-example.com"), true);
+  addUser(db, "last", "last@acme-example.com", now);
   assert.equal(await domainSignupAllowed(env, "next@acme-example.com"), false);
   assert.equal(await domainSignupAllowed(env, "next@gmail.com"), true);
+});
+
+test("signupAllowed counts sign-ups per IP, each IP on its own", async () => {
+  const kv = new Map<string, string>();
+  const env = {
+    BUDGET_KV: { get: async (k: string) => kv.get(k) ?? null, put: async (k: string, v: string) => void kv.set(k, v) },
+  } as never;
+  for (let i = 0; i < SIGNUPS_PER_IP_HOUR; i++) assert.equal(await signupAllowed(env, "203.0.113.7"), true);
+  assert.equal(await signupAllowed(env, "203.0.113.7"), false);
+  assert.equal(await signupAllowed(env, "203.0.113.8"), true);
 });
