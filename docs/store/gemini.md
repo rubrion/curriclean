@@ -1,6 +1,6 @@
 # Gemini (Google Connected Apps): listing for CurriClean
 
-Status: interest form sent 2026-12-26; Developer Mode test next; console after Google admits the app.
+Status: Rubrion's Play Console account on the Connected Apps waitlist since 2026-12-26 (per account: covers brad and Estuda PÔ too); Developer Mode test next; console after Google admits the app.
 One block per field; choices as lists. English.
 
 ## 1. Interest form (Play Console → Connected apps → register interest)
