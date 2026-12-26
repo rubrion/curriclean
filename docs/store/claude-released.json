@@ -1,0 +1,18 @@
+{
+  "released_at": "2026-12-26T03:27:46.978Z",
+  "listing": "14f64856bbfa40a4",
+  "tools": {
+    "analyze_fit": "167c9436799664d0",
+    "create_application": "f596f40cb88c248c",
+    "delete_application": "0701cca82be08d55",
+    "find_jobs": "c81960490e9e9818",
+    "get_application": "3fb61cbe951bc1a6",
+    "get_credits": "cb7a3e95deade937",
+    "get_job": "85b0e5f145bb1e06",
+    "get_stats": "d4aefca1a7d8a317",
+    "list_applications": "4d707f463966441f",
+    "save_job": "90ac697480806fc4",
+    "tailor_cv": "41d5c2348a7319cd",
+    "update_application": "632e68f67a1b62e7"
+  }
+}

@@ -41,6 +41,11 @@ Sign-in steps (ChatGPT review information):
 2. ChatGPT: upload ZIP → MCPs → Connect → domain token into `OPENAI_APPS_CHALLENGE` (`curriclean-api/wrangler.jsonc`), deploy, Verify Domain → connect with the reviewer → findings → review info → submit.
 3. Claude: submit `claude.md` once a paid plan is on the submitting account.
 
+## Status
+
+- ChatGPT: published 2026-12-25.
+- Claude connectors directory: submitted 2026-12-26, in review.
+
 ## Keeping the listings current
 
 After any change to `curriclean-api/src/mcp/` or this folder, run `node scripts/chatgpt-check.mjs` and `node scripts/claude-check.mjs` (skills `chatgpt-plugin-listing` and `claude-connector-listing` in rubrion/.github). They say whether a new ChatGPT ZIP or a Claude portal edit is needed; after uploading or submitting, run them with `--released` and commit the `*-released.json` they write.
