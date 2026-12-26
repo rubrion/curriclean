@@ -2,7 +2,7 @@
 
 ## en-US
 
-**App name:** CurriClean: CV Match & Job Tracker
+**App name (≤30):** CurriClean: CV & Job Tracker
 
 **Short description (≤80):**
 AI match score for every job, tailored CV tips and a board for your applications
