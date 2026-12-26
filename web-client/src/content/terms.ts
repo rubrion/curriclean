@@ -9,7 +9,7 @@ type Section = { title: string; body: string[] };
 const COMPANY = "RUBRION TECH LTDA (Rubrion), CNPJ 57.637.752/0001-85";
 const ADDRESS = "Avenida Paulista, 777, 15º andar, conj. 15, sala 2279, Bela Vista, São Paulo/SP, 01311-914";
 
-/** Terms of use for curriclean.com, the Android app and connected AI apps, per language. */
+/** Terms of use for curriclean.com, the Android and iOS apps and connected AI apps, per language. */
 export const TERMS: Record<Locale, { title: string; updated: string; intro: string; sections: Section[] }> = {
 	en: {
 		title: "Terms of use",
@@ -20,7 +20,7 @@ export const TERMS: Record<Locale, { title: string; updated: string; intro: stri
 			{
 				title: "Who we are",
 				body: [
-					`CurriClean (curriclean.com, the CurriClean Android app and its MCP server for AI apps) is offered by ${COMPANY}, ${ADDRESS}, Brazil. Contact: ${CONTACT_EMAIL}. By creating an account or using the service, you agree to these terms and to the privacy policy.`,
+					`CurriClean (curriclean.com, the CurriClean apps for Android and iOS and its MCP server for AI apps) is offered by ${COMPANY}, ${ADDRESS}, Brazil. Contact: ${CONTACT_EMAIL}. By creating an account or using the service, you agree to these terms and to the privacy policy.`,
 				],
 			},
 			{
@@ -86,7 +86,7 @@ export const TERMS: Record<Locale, { title: string; updated: string; intro: stri
 			{
 				title: "Quem somos",
 				body: [
-					`O CurriClean (curriclean.com, o app CurriClean para Android e seu servidor MCP para apps de IA) é oferecido pela ${COMPANY}, ${ADDRESS}, Brasil. Contato: ${CONTACT_EMAIL}. Ao criar uma conta ou usar o serviço, você concorda com estes termos e com a política de privacidade.`,
+					`O CurriClean (curriclean.com, os apps CurriClean para Android e iOS e seu servidor MCP para apps de IA) é oferecido pela ${COMPANY}, ${ADDRESS}, Brasil. Contato: ${CONTACT_EMAIL}. Ao criar uma conta ou usar o serviço, você concorda com estes termos e com a política de privacidade.`,
 				],
 			},
 			{

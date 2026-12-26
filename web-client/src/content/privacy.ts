@@ -1,17 +1,17 @@
 import type { Locale } from "@/i18n/config";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const PRIVACY_UPDATED = "2026-12-11";
+export const PRIVACY_UPDATED = "2026-12-26";
 
 type Section = { title: string; body: string[] };
 
-/** Privacy policy for curriclean.com and the Android app, per language. */
+/** Privacy policy for curriclean.com and the store apps, per language. */
 export const PRIVACY: Record<Locale, { title: string; updated: string; intro: string; sections: Section[] }> = {
 	en: {
 		title: "Privacy policy",
 		updated: "Last updated",
 		intro:
-			"CurriClean (curriclean.com and the CurriClean Android app) is run by Rubrion. This policy explains what we collect, why, who processes it and how to delete it.",
+			"CurriClean (curriclean.com and the CurriClean apps for Android and iOS) is run by Rubrion. This policy explains what we collect, why, who processes it and how to delete it.",
 		sections: [
 			{
 				title: "What we collect",
@@ -54,9 +54,9 @@ export const PRIVACY: Record<Locale, { title: string; updated: string; intro: st
 				],
 			},
 			{
-				title: "Android app",
+				title: "Android and iOS apps",
 				body: [
-					"The app shows the same service as the website and follows this policy. It doesn't access your contacts, location, camera or microphone; it only reads a file when you pick a CV to upload. Credit purchases aren't available in the app.",
+					"The apps show the same service as the website and follow this policy. They don't access your contacts, location, camera or microphone; they only read a file when you pick a CV to upload. Credit purchases aren't available in the apps.",
 				],
 			},
 			{
@@ -87,7 +87,7 @@ export const PRIVACY: Record<Locale, { title: string; updated: string; intro: st
 		title: "Política de privacidade",
 		updated: "Atualizada em",
 		intro:
-			"O CurriClean (curriclean.com e o app CurriClean para Android) é mantido pela Rubrion. Esta política explica o que coletamos, por quê, quem trata os dados e como excluí-los.",
+			"O CurriClean (curriclean.com e os apps CurriClean para Android e iOS) é mantido pela Rubrion. Esta política explica o que coletamos, por quê, quem trata os dados e como excluí-los.",
 		sections: [
 			{
 				title: "O que coletamos",
@@ -130,9 +130,9 @@ export const PRIVACY: Record<Locale, { title: string; updated: string; intro: st
 				],
 			},
 			{
-				title: "App para Android",
+				title: "Apps para Android e iOS",
 				body: [
-					"O app mostra o mesmo serviço do site e segue esta política. Ele não acessa seus contatos, localização, câmera ou microfone; só lê um arquivo quando você escolhe um currículo para enviar. A compra de créditos não está disponível no app.",
+					"Os apps mostram o mesmo serviço do site e seguem esta política. Eles não acessam seus contatos, localização, câmera ou microfone; só leem um arquivo quando você escolhe um currículo para enviar. A compra de créditos não está disponível nos apps.",
 				],
 			},
 			{

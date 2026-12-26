@@ -25,6 +25,9 @@ export async function LegalShell({ children, wide = false }: { children: React.R
 				<Link href="/privacy" className="hover:text-foreground">
 					{t("legal.privacy")}
 				</Link>
+				<Link href="/support" className="hover:text-foreground">
+					{t("legal.support")}
+				</Link>
 				<Link href="/terms" className="hover:text-foreground">
 					{t("legal.terms")}
 				</Link>

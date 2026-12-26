@@ -22,7 +22,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 				<Suspense>
 					<AppSidebar />
 				</Suspense>
-				<SidebarInset>
+				{/* min-w-0: the board scrolls inside the page instead of widening it (tablets) */}
+				<SidebarInset className="min-w-0">
 					<AppTopbar />
 					<main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-2 sm:px-6 lg:px-8">
 						{children}

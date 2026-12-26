@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
-import { StoreAppProvider } from "@/lib/storeAppContext";
+import { type StoreApp, StoreAppProvider } from "@/lib/storeAppContext";
 
 export function Providers({
 	locale,
@@ -15,7 +15,7 @@ export function Providers({
 	children,
 }: {
 	locale: Locale;
-	storeApp: boolean;
+	storeApp: StoreApp;
 	children: React.ReactNode;
 }) {
 	return (

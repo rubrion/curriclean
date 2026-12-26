@@ -11,7 +11,7 @@ import { Field, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/f
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/i18n/client";
-import { useInStoreApp } from "@/lib/storeAppContext";
+import { useInIosApp, useInStoreApp } from "@/lib/storeAppContext";
 
 const OAUTH_GOOGLE_ENABLED = process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "1";
 const OAUTH_GITHUB_ENABLED = process.env.NEXT_PUBLIC_AUTH_GITHUB_ENABLED === "1";
@@ -32,6 +32,12 @@ function LoginInner() {
 	// Google refuses sign-in inside app web views (disallowed_useragent).
 	const storeApp = useInStoreApp();
 	const google = OAUTH_GOOGLE_ENABLED && !storeApp;
+	// The App Store asks for Sign in with Apple next to any other provider's
+	// sign-in (guideline 4.8), so the iOS app has email and password only. An
+	// account made with GitHub or Microsoft gets a password from /forgot.
+	const iosApp = useInIosApp();
+	const github = OAUTH_GITHUB_ENABLED && !iosApp;
+	const microsoft = OAUTH_MICROSOFT_ENABLED && !iosApp;
 	const verified = params.get("verified") === "1";
 	const deleted = params.get("deleted") === "1";
 	const reset = params.get("reset") === "1";
@@ -117,21 +123,21 @@ function LoginInner() {
 						{t("login.submit")}
 					</Button>
 
-					{(google || OAUTH_GITHUB_ENABLED || OAUTH_MICROSOFT_ENABLED) && (
+					{(google || github || microsoft) && (
 						<>
 							<FieldSeparator>{t("login.or")}</FieldSeparator>
-							<div className={[google, OAUTH_GITHUB_ENABLED, OAUTH_MICROSOFT_ENABLED].filter(Boolean).length > 1 ? "grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]" : "grid gap-2"}>
+							<div className={[google, github, microsoft].filter(Boolean).length > 1 ? "grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]" : "grid gap-2"}>
 								{google && (
 									<Button type="button" variant="outline" size="lg" onClick={() => signInWith("google")}>
 										Google
 									</Button>
 								)}
-								{OAUTH_GITHUB_ENABLED && (
+								{github && (
 									<Button type="button" variant="outline" size="lg" onClick={() => signInWith("github")}>
 										GitHub
 									</Button>
 								)}
-								{OAUTH_MICROSOFT_ENABLED && (
+								{microsoft && (
 									<Button type="button" variant="outline" size="lg" onClick={() => signInWith("microsoft-entra-id")}>
 										Microsoft
 									</Button>
