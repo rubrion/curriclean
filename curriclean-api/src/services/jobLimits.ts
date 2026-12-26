@@ -184,7 +184,8 @@ export async function rememberSeen(env: Env, userId: string, jobIds: string[]): 
     ...(jobIds.length
       ? [
           env.DB.prepare(
-            `INSERT INTO job_seen (user_id, job_id, seen_at) SELECT ?, value, ? FROM json_each(?)
+            // WHERE true: without a WHERE, SQLite reads ON CONFLICT as a join's ON and fails ("near DO").
+            `INSERT INTO job_seen (user_id, job_id, seen_at) SELECT ?, value, ? FROM json_each(?) WHERE true
              ON CONFLICT (user_id, job_id) DO UPDATE SET seen_at = excluded.seen_at`
           ).bind(userId, now, JSON.stringify(jobIds)),
         ]

@@ -43,8 +43,13 @@ jobs.post("/match", async (c) => {
   c.executionCtx.waitUntil(pruneQuota(c.env));
 
   let matches;
+  const query = { text: cv_text, country, workplace, seniority, state, limit };
   try {
-    matches = await c.env.HARVEST.matchJobs({ text: cv_text, country, workplace, seniority, state, limit });
+    // One retry: Harvest's database resets for a moment when its scraping runs peak.
+    matches = await c.env.HARVEST.matchJobs(query).catch(async () => {
+      await new Promise((r) => setTimeout(r, 800));
+      return c.env.HARVEST.matchJobs(query);
+    });
   } catch (err) {
     console.error("[jobs] match failed", err instanceof Error ? err.message : err);
     await refund(c.env, who, "searches");
