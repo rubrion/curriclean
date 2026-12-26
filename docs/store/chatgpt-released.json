@@ -1,5 +1,5 @@
 {
-  "released_at": "2026-12-26T02:36:16.448Z",
+  "released_at": "2026-12-26T02:36:30.789Z",
   "version": "1.1.0",
   "kit": "699a645de0b9fc2d",
   "tools": {
@@ -12,7 +12,6 @@
     "get_job": "85b0e5f145bb1e06",
     "get_stats": "d4aefca1a7d8a317",
     "list_applications": "4d707f463966441f",
-    "name": "0617183462006e9f",
     "save_job": "01652a69be583ef5",
     "tailor_cv": "41d5c2348a7319cd",
     "update_application": "632e68f67a1b62e7"
