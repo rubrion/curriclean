@@ -22,10 +22,6 @@ Sign-in steps (ChatGPT review information):
 
 > When ChatGPT asks to connect CurriClean, you are sent to curriclean.com. Sign in with the email and password above (no MFA, no email code), then click Allow on the consent screen. The account already has four applications, two with fit analyses, and never runs out of credits. Use the CV in the test cases when a prompt needs one.
 
-## ChatGPT release notes (Review information → Supporting content)
-
-> Initial release. ChatGPT can find open job postings that fit the user's CV (filtered by country, Brazilian state, work model and seniority, with the pay a posting states or a typical range from similar postings, marked as an estimate), read a posting in full and save it; list, read, save, update and delete the user's job applications in CurriClean; run a fit analysis of the user's CV against a job (score, strengths, gaps, interview questions), suggest CV rewrites aimed at the gaps, and show search stats and the credit balance. The CV text is used only for that run and never stored. It cannot buy credits, see payments or change the user's account.
-
 ## Additional Submission Context (ChatGPT, optional)
 
 > CurriClean is a job application tracker with CV fit analysis. It is a tool for job seekers working on their own applications: analyze_fit and tailor_cv compare the signed-in user's own CV with a job they saved, to help them prepare. It is not a hiring or candidate-screening tool, makes no decision about anyone, and the CV text is used for that run only and never stored. The reviewer account never runs out of credits, and the four demo applications are fictional.
