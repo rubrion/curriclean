@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "curriclean",
-  "version": "1.0.0",
-  "description": "CurriClean tracks job applications and scores how well a CV fits each job. ChatGPT can save jobs, run the fit analysis with your CV, suggest CV rewrites aimed at the gaps and keep application statuses current.",
+  "version": "1.1.0",
+  "description": "CurriClean finds open jobs that fit your CV, tracks your applications and scores how well your CV fits each job. ChatGPT can search and save jobs, run the fit analysis with your CV, suggest CV rewrites aimed at the gaps and keep application statuses current.",
   "author": {
     "name": "Rubrion",
     "url": "https://rubrion.ai"
